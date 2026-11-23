@@ -1,4 +1,6 @@
-# Omarchy Package Repository
+# SigmaOS Package Repository
+
+> Forked from [omacom/omarchy-pkgs](https://github.com/omacom/omarchy-pkgs) (MIT). SigmaOS-branded; see `SIGMAOS_FORK.md`.
 
 Recipes and tooling for the packages Omarchy ships from
 `https://pkgs.omarchy.org/<channel>/<arch>`.
