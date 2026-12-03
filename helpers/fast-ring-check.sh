@@ -29,16 +29,16 @@
 set -euo pipefail
 
 # Where each channel's Arch packages come from, as in build/Dockerfile:
-# Omarchy's mirrors of Arch for x86_64 and of SigmaOS ARM for aarch64, a
+# SigmaOS's mirrors of Arch for x86_64 and of SigmaOS ARM for aarch64, a
 # snapshot each for rc and stable.
 channel_mirror() { # channel_mirror <channel> <arch>
   case "$2:$1" in
-    x86_64:stable) echo 'https://stable-mirror.omarchy.org/$repo/os/$arch' ;;
-    x86_64:rc) echo 'https://rc-mirror.omarchy.org/$repo/os/$arch' ;;
-    x86_64:edge) echo 'https://mirror.omarchy.org/$repo/os/$arch' ;;
-    aarch64:stable) echo 'https://arm-stable-mirror.omarchy.org/$arch/$repo' ;;
-    aarch64:rc) echo 'https://arm-rc-mirror.omarchy.org/$arch/$repo' ;;
-    aarch64:edge) echo 'https://arm-mirror.omarchy.org/$arch/$repo' ;;
+    x86_64:stable) echo 'https://stable-mirror.sigmaos.org/$repo/os/$arch' ;;
+    x86_64:rc) echo 'https://rc-mirror.sigmaos.org/$repo/os/$arch' ;;
+    x86_64:edge) echo 'https://mirror.sigmaos.org/$repo/os/$arch' ;;
+    aarch64:stable) echo 'https://arm-stable-mirror.sigmaos.org/$arch/$repo' ;;
+    aarch64:rc) echo 'https://arm-rc-mirror.sigmaos.org/$arch/$repo' ;;
+    aarch64:edge) echo 'https://arm-mirror.sigmaos.org/$arch/$repo' ;;
     *) return 1 ;;
   esac
 }
@@ -82,8 +82,8 @@ prepare() {
   local -a foreign=()
   server=$(channel_mirror "$channel" "$arch") || { echo "unknown channel $channel for $arch" >&2; exit 2; }
   printf 'Server = %s\n' "$server" > /etc/pacman.d/mirrorlist
-  sed -i '/^\[omarchy\]/,/^$/d' /etc/pacman.conf
-  sed -i "/^\[core\]$/i [omarchy]\nSigLevel = Required DatabaseOptional\nServer = https://pkgs.omarchy.org/$channel/$arch\n" /etc/pacman.conf
+  sed -i '/^\[sigmaos\]/,/^$/d' /etc/pacman.conf
+  sed -i "/^\[core\]$/i [sigmaos]\nSigLevel = Required DatabaseOptional\nServer = https://pkgs.sigmaos.org/$channel/$arch\n" /etc/pacman.conf
   # -yy: the image's databases are edge's and newer than the channel's, so
   # a plain -y would call them current and keep them.
   pacman -Syy --noconfirm

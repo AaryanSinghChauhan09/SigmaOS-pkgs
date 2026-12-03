@@ -55,12 +55,12 @@ jobs:
           RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-          OMARCHY_PUBLISH_PREFIX: ${{ vars.OMARCHY_PUBLISH_PREFIX }}
+          SIGMAOS_PUBLISH_PREFIX: ${{ vars.SIGMAOS_PUBLISH_PREFIX }}
         run: |
           set -euo pipefail
           # repo-remove and bsdtar are Arch tools: run in the tested builder
           # image, as the publish job does.
-          builder=ghcr.io/omacom/omarchy-pkg-builder:$(bin/builder-image key --arch x86_64 --mirror edge)
+          builder=ghcr.io/AaryanSinghChauhan09/sigmaos-pkg-builder:$(bin/builder-image key --arch x86_64 --mirror edge)
           # A change to build/ runs before builder-images.yml has published an
           # image under its new key; build that image here instead.
           docker pull --quiet "$builder" || docker buildx build --load -t "$builder" --build-arg MIRROR=edge build
@@ -70,10 +70,10 @@ jobs:
               [[ -n ${!var} ]] || continue
               # shellcheck disable=SC2086 # RETIRE_<MIRROR>_<ARCH> is a space-separated list of names
               docker run --rm \
-                -e OMARCHY_PUBLISH_PREFIX \
+                -e SIGMAOS_PUBLISH_PREFIX \
                 -e RCLONE_CONFIG_R2_TYPE -e RCLONE_CONFIG_R2_PROVIDER -e RCLONE_CONFIG_R2_ENDPOINT -e RCLONE_CONFIG_R2_NO_CHECK_BUCKET \
                 -e RCLONE_CONFIG_R2_ACCESS_KEY_ID -e RCLONE_CONFIG_R2_SECRET_ACCESS_KEY \
                 -v "$PWD:/w:ro" -w /w "$builder" \
-                bin/unpublish-packages --remote R2:omarchy-pkgs --mirror "$mirror" --arch "$arch" ${!var}
+                bin/unpublish-packages --remote R2:sigmaos-pkgs --mirror "$mirror" --arch "$arch" ${!var}
             done
           done

@@ -82,7 +82,7 @@ jobs:
               set -euo pipefail
 
               # multilib is disabled in the stock image, and multilib is where
-              # umu-launcher sat behind an older Omarchy build for three months.
+              # umu-launcher sat behind an older SigmaOS build for three months.
               printf "\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n" >> /etc/pacman.conf
               pacman -Sy --noconfirm || exit 2
 

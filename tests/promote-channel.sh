@@ -21,9 +21,9 @@ cp -r "$ROOT/release" "$T/root/"
 cp "$ROOT/bin/promote-channel" "$ROOT/bin/publish-artifact" "$ROOT/bin/check-mac-set" "$BIN/"
 PKGBUILDS_DIR="$T/root/pkgbuilds"
 recipe() { # recipe <dir> <metadata json> [pkgbase] [arch]
-  mkdir -p "$PKGBUILDS_DIR/$1/.omarchy"
+  mkdir -p "$PKGBUILDS_DIR/$1/.sigmaos"
   echo "${3:+pkgbase=$3 }pkgname=$1 arch=(${4:-x86_64})" > "$PKGBUILDS_DIR/$1/PKGBUILD"
-  echo "$2" > "$PKGBUILDS_DIR/$1/.omarchy/package.json"
+  echo "$2" > "$PKGBUILDS_DIR/$1/.sigmaos/package.json"
 }
 recipe alpha '{"source": "local"}'
 # A directory need not be named after the pkgbase it builds.
@@ -63,7 +63,7 @@ pub() { # pub <mirror> <files...>
   "$BIN/publish-artifact" --remote "$REMOTE" --mirror "$mirror" --arch x86_64 "$@" >"$T/out" 2>&1 || { cat "$T/out"; exit 1; }
 }
 promote() { "$BIN/promote-channel" --remote "$REMOTE" --from edge --to rc --arch x86_64 --record "$T/record" "$@" >"$T/out" 2>&1; }
-entries() { tar -tf "$REMOTE/$1/x86_64/omarchy.db.tar.zst" | grep '/$' | tr -d / | sort | tr '\n' ' '; }
+entries() { tar -tf "$REMOTE/$1/x86_64/sigmaos.db.tar.zst" | grep '/$' | tr -d / | sort | tr '\n' ' '; }
 plan_action() { jq -r --arg n "$1" 'select(.type=="plan" and .name==$n) | .action' "$T/record" | tail -1; }
 pass() { echo "PASS: $1"; }
 fail() { echo "FAIL: $1"; cat "$T/out"; exit 1; }

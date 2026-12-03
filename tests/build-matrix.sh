@@ -10,7 +10,7 @@ source "$ROOT/helpers/package-metadata.sh"
 pass() { echo "PASS: $1"; }
 fail() { echo "FAIL: $1"; exit 1; }
 
-DROPLET='["self-hosted","omarchy-builder"]'
+DROPLET='["self-hosted","sigmaos-builder"]'
 GITHUB_ARM='["ubuntu-24.04-arm"]'
 KERNEL_ARM='["namespace-profile-arm64-linux-apple-12x32"]'
 
@@ -20,12 +20,12 @@ check() {
   [[ $got == "$want" ]] || fail "$name on $arch builds on $got, expected $want"
 }
 
-for kernel in linux-omarchy-aarch64 linux-aurora linux-omarchy; do
+for kernel in linux-sigmaos-aarch64 linux-aurora linux-sigmaos; do
   check "$KERNEL_ARM" "$kernel" aarch64
 done
 pass "an aarch64 kernel builds on the Apple-backed runner at Namespace"
 
-for kernel in linux-omarchy linux-omarchy-bore linux-omarchy-eevdf; do
+for kernel in linux-sigmaos linux-sigmaos-bore linux-sigmaos-eevdf; do
   check "$DROPLET" "$kernel" x86_64
 done
 pass "an x86_64 kernel stays on the droplet pool"
@@ -34,7 +34,7 @@ check "$GITHUB_ARM" linux-aarch64-pkgbase-shim aarch64
 check "$GITHUB_ARM" linux-firmware-cirrus-dx13260 aarch64
 pass "a linux-* package that is no kernel stays on GitHub's arm64 runner"
 
-for package in omarchy-settings gliff hyprland nvidia-open-dkms alinux; do
+for package in sigmaos-settings gliff hyprland nvidia-open-dkms alinux; do
   check "$GITHUB_ARM" "$package" aarch64
   check "$DROPLET" "$package" x86_64
 done
@@ -48,7 +48,7 @@ pass "every runner is a JSON list of labels"
 
 # The matrix carries the rule: every entry names its runner, and it is the
 # one package_runner gives for that package and architecture.
-matrix=$("$ROOT/bin/build-matrix" linux-aurora linux-aarch64-pkgbase-shim omarchy-settings)
+matrix=$("$ROOT/bin/build-matrix" linux-aurora linux-aarch64-pkgbase-shim sigmaos-settings)
 [[ $(jq '.include | length' <<<"$matrix") -ge 4 ]] || fail "matrix: $matrix"
 while read -r package arch runner; do
   [[ $runner == "$(package_runner "$package" "$arch")" ]] || fail "matrix entry $package $arch has runner $runner"

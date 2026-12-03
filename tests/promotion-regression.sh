@@ -35,9 +35,9 @@ cp -r "$ROOT/bin" "$ROOT/helpers" "$ROOT/release" "$T/after/"
 recipe() { # recipe <dir> <metadata json> <arch...>
   local dir=$1 meta=$2 side; shift 2
   for side in before after; do
-    mkdir -p "$T/$side/pkgbuilds/$dir/.omarchy"
+    mkdir -p "$T/$side/pkgbuilds/$dir/.sigmaos"
     echo "pkgname=$dir arch=($*)" > "$T/$side/pkgbuilds/$dir/PKGBUILD"
-    echo "$meta" > "$T/$side/pkgbuilds/$dir/.omarchy/package.json"
+    echo "$meta" > "$T/$side/pkgbuilds/$dir/.sigmaos/package.json"
   done
 }
 recipe alpha '{"source": "local"}' x86_64
@@ -51,7 +51,7 @@ recipe arm-ahead '{"source": "local"}' aarch64
 # Mac pkgbases the real inventory lists, on aarch64 only, for the run that
 # names non-Mac packages while edge's Mac stack is ahead of rc.
 recipe linux-aurora '{"source": "local"}' aarch64
-recipe omarchy-mac '{"source": "local"}' aarch64
+recipe sigmaos-mac '{"source": "local"}' aarch64
 
 export GNUPGHOME="$T/g"; mkdir -m700 "$GNUPGHOME"
 gpg --batch --quiet --passphrase '' --quick-gen-key 'Test <t@t>' ed25519 sign 0 2>/dev/null
@@ -94,8 +94,8 @@ X86_EDGE=$(mkpkg alpha 2 x86_64; mkpkg x86-split 1 x86_64 x86-split-extra; mkpkg
 ARM_RC=$(mkpkg arm-tool 1 aarch64; mkpkg shared-lib 1 aarch64; mkpkg fast 1 aarch64; mkpkg arm-ahead 3 aarch64; mkpkg docs 1 any)
 ARM_EDGE=$(mkpkg arm-tool 2 aarch64; mkpkg shared-lib 2 aarch64; mkpkg fast 2 aarch64; mkpkg arm-ahead 2 aarch64; mkpkg docs 2 any)
 # aarch64 with a Mac stack on edge ahead of rc's.
-MAC_RC=$(mkpkg linux-aurora 1 aarch64; mkpkg omarchy-mac 1 aarch64 "" 'shared-lib>=1.0'; mkpkg shared-lib 1 aarch64; mkpkg arm-tool 1 aarch64)
-MAC_EDGE=$(mkpkg linux-aurora 2 aarch64; mkpkg omarchy-mac 2 aarch64 "" 'shared-lib>=1.0'; mkpkg shared-lib 2 aarch64; mkpkg arm-tool 2 aarch64)
+MAC_RC=$(mkpkg linux-aurora 1 aarch64; mkpkg sigmaos-mac 1 aarch64 "" 'shared-lib>=1.0'; mkpkg shared-lib 1 aarch64; mkpkg arm-tool 1 aarch64)
+MAC_EDGE=$(mkpkg linux-aurora 2 aarch64; mkpkg sigmaos-mac 2 aarch64 "" 'shared-lib>=1.0'; mkpkg shared-lib 2 aarch64; mkpkg arm-tool 2 aarch64)
 
 # --- run the same promotions with each -----------------------------------------
 # One line per step: the step, the exit code, then the plan, the publishes
@@ -119,7 +119,7 @@ run_side() { # run_side <before|after>
       echo "== $label: exit $code"
       jq -c 'select(.type == "plan") | {arch, name, from_version, to_version, action, reason}' "$T/$side.record" | sort
       jq -c 'select(.type == "slot") | {mirror, arch, status, packages: (.packages | sort)}' "$T/$side.record" | sort
-      echo "$to/$arch: $(tar -tf "$remote/$to/$arch/omarchy.db.tar.zst" 2>/dev/null | grep '/$' | tr -d / | sort | tr '\n' ' ')"
+      echo "$to/$arch: $(tar -tf "$remote/$to/$arch/sigmaos.db.tar.zst" 2>/dev/null | grep '/$' | tr -d / | sort | tr '\n' ' ')"
     } >> "$out"
   }
   : > "$T/$side.macset"

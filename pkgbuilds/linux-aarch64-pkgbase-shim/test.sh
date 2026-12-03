@@ -4,7 +4,7 @@ set -euo pipefail
 package_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
-export OMARCHY_KERNEL_SHIM_ROOT=$scratch
+export SIGMAOS_KERNEL_SHIM_ROOT=$scratch
 export SHIM_NATIVE=0 SHIM_KERNEL_PRESENT=1
 export SHIM_IMAGE_OWNER=linux-aarch64
 export SHIM_DIR_OWNERS=linux-aarch64
@@ -37,7 +37,7 @@ mkdir -p "$modules" "$scratch/boot" "$scratch/etc/pacman.d/hooks" \
 printf 'first-kernel' >"$scratch/boot/Image"
 cat >"$scratch/usr/share/libalpm/scripts/limine-mkinitcpio-install" <<'SCRIPT'
 #!/bin/bash
-cat >>"$OMARCHY_KERNEL_SHIM_ROOT/rebuilds"
+cat >>"$SIGMAOS_KERNEL_SHIM_ROOT/rebuilds"
 SCRIPT
 chmod +x "$scratch/usr/share/libalpm/scripts/limine-mkinitcpio-install"
 

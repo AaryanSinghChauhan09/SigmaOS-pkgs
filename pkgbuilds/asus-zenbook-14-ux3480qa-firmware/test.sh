@@ -15,7 +15,7 @@ source "$package_dir/PKGBUILD"
 [[ " ${arch[*]} " == " aarch64 " ]] || fail "the package is aarch64-only"
 [[ -z ${groups[*]:-} ]] || fail "the package is in no group, so only the UX3480QA installs it"
 
-# Omarchy installs the package that provides qcom-firmware-<folder> for each
+# SigmaOS installs the package that provides qcom-firmware-<folder> for each
 # folder the device tree asks for (install/hardware/qualcomm/oem-firmware.sh).
 dir=qcom/x1p42100/ASUSTeK/zenbook-14-ux3480qa
 [[ " ${provides[*]} " == *" qcom-firmware-x1p42100-asustek-zenbook-14-ux3480qa "* ]] ||

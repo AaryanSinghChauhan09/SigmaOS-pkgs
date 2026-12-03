@@ -16,16 +16,16 @@ jobs:
         with:
           persist-credentials: false
       - name: Prepare fixture builder
-        run: docker build -t omarchy-build-isolation-test -f tests/build-isolation.Dockerfile tests
+        run: docker build -t sigmaos-build-isolation-test -f tests/build-isolation.Dockerfile tests
       - name: Verify isolated builds with real pacman transactions
         env:
           CONTAINER_ENGINE: docker
-          TEST_BUILDER_IMAGE: omarchy-build-isolation-test
+          TEST_BUILDER_IMAGE: sigmaos-build-isolation-test
         run: tests/build-isolation.sh
 
   # namcap reads one PKGBUILD at a time, so this lints the recipes a PR
   # changes and fails on errors that are new against the base branch: the tree
-  # already carries 23, and nobody touching omarchy-nvim should inherit them.
+  # already carries 23, and nobody touching sigmaos-nvim should inherit them.
   # The split-makedepends rule is printed but never gates: it fires on any
   # split package whose parts depend on each other (19 of the 23).
   recipes:
@@ -128,8 +128,8 @@ jobs:
               ./tests/upstream-github-fetch.sh
               ./tests/upstream-github-netrc.sh
               ./bin/sync-rebuilds --self-test
-              ./bin/omarchy-pkgs self-test
-              ./bin/omarchy-release self-test
+              ./bin/sigmaos-pkgs self-test
+              ./bin/sigmaos-release self-test
               ./tests/neovim-remote-clipboard.sh
               python tests/neovim-clipboard-tmux.py
               ./tests/published-build-plan.sh

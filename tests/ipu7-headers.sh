@@ -18,13 +18,13 @@ has_package() {
 # Sourcing reads the real metadata and defines the real check(), without
 # running prepare(), build(), package(), or any hardware operation.
 source "$PKGBUILD"
-for package in linux-headers linux-omarchy-headers; do
+for package in linux-headers linux-sigmaos-headers; do
   if has_package "$package" "${depends[@]}"; then
     fail "$package must not be a runtime dependency"
   fi
 done
 declare -p checkdepends >/dev/null 2>&1 || fail 'checkdepends is missing'
-has_package linux-omarchy-headers "${checkdepends[@]}" || fail 'Omarchy headers are missing from checkdepends'
+has_package linux-sigmaos-headers "${checkdepends[@]}" || fail 'SigmaOS headers are missing from checkdepends'
 if has_package linux-headers "${checkdepends[@]}"; then
   fail 'Arch headers must not be a check dependency'
 fi
@@ -61,7 +61,7 @@ case ${0##*/} in
   stub) [[ ${1:-} == '--probe' ]] || exit 1 ;;
   pacman)
     printf 'pacman %s\n' "$*" >>"$TEST_CALLS"
-    if (( $# != 2 )) || [[ $1 != '-Qql' || $2 != 'linux-omarchy-headers' ]]; then
+    if (( $# != 2 )) || [[ $1 != '-Qql' || $2 != 'linux-sigmaos-headers' ]]; then
       printf 'Unexpected pacman query: %s\n' "$*" >&2
       exit 1
     fi
@@ -104,17 +104,17 @@ export PATH="$TEST_ROOT/bin:$PATH"
 TEST_SCENARIO=success
 export TEST_SCENARIO
 : >"$TEST_CALLS"
-check || fail 'check() rejected valid Omarchy headers fixture'
-grep -Fxq 'pacman -Qql linux-omarchy-headers' "$TEST_CALLS" || fail 'Omarchy headers were not queried'
+check || fail 'check() rejected valid SigmaOS headers fixture'
+grep -Fxq 'pacman -Qql linux-sigmaos-headers' "$TEST_CALLS" || fail 'SigmaOS headers were not queried'
 grep -Fxq 'userptr fixture ran' "$TEST_CALLS" || fail 'compiled fixture was not run'
 grep -Fxq 'checkpatch --no-tree --strict --no-signoff 0005-ipu7-psys-harden-userptr-pinning.patch' "$TEST_CALLS" || fail 'checkpatch was not reached'
-grep -Fxq "make -C $srcdir/ipu7-drivers-check BUILD_INTEL_IPU_ACPI=1 KERNEL_SRC=/$TEST_KERNEL_BUILD" "$TEST_CALLS" || fail 'module build did not use Omarchy headers'
+grep -Fxq "make -C $srcdir/ipu7-drivers-check BUILD_INTEL_IPU_ACPI=1 KERNEL_SRC=/$TEST_KERNEL_BUILD" "$TEST_CALLS" || fail 'module build did not use SigmaOS headers'
 
 for TEST_SCENARIO in missing-package missing-makefile; do
   : >"$TEST_CALLS"
   if check; then fail "check() accepted $TEST_SCENARIO"; fi
-  grep -Fxq 'pacman -Qql linux-omarchy-headers' "$TEST_CALLS" || fail "headers query skipped for $TEST_SCENARIO"
+  grep -Fxq 'pacman -Qql linux-sigmaos-headers' "$TEST_CALLS" || fail "headers query skipped for $TEST_SCENARIO"
   if grep -Eq '^(checkpatch|make) ' "$TEST_CALLS"; then fail "build continued after $TEST_SCENARIO"; fi
 done
 
-echo 'PASS: IPU7 header metadata, Omarchy build path, and missing-header failures'
+echo 'PASS: IPU7 header metadata, SigmaOS build path, and missing-header failures'

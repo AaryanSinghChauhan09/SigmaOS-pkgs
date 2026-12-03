@@ -1,0 +1,12 @@
+{
+  "source": "local",
+  "release_ring": "fast",
+  "min_release_age": "24h",
+  "upstream": {
+    "github": "DanWahlin/learn-sigmaos",
+    "checksums": "SHA256SUMS",
+    "assets": {
+      "any": "learn-sigmaos-{pkgver}.tar.gz"
+    }
+  }
+}

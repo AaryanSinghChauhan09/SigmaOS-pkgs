@@ -2,7 +2,7 @@
   "rules": [
     {
       "id": "no-build-time-key-fetch",
-      "rule": "Builds must never fetch source-signing PGP keys from the network. Flag any gpg --recv-keys, --receive-keys, --locate-keys or --locate-external-keys, pacman-key --recv-keys, or download of a key file in build scripts, bin/build, helpers, workflows that build packages, or a PKGBUILD. The only allowed places are bin/refresh-pgp-keys, the WKD lookup of Omarchy's own key in build/Dockerfile, and the image bootstrap's download of pacman's distribution keyrings (archlinux-keyring, the Arch Linux ARM keyring) in build/Dockerfile.",
+      "rule": "Builds must never fetch source-signing PGP keys from the network. Flag any gpg --recv-keys, --receive-keys, --locate-keys or --locate-external-keys, pacman-key --recv-keys, or download of a key file in build scripts, bin/build, helpers, workflows that build packages, or a PKGBUILD. The only allowed places are bin/refresh-pgp-keys, the WKD lookup of SigmaOS's own key in build/Dockerfile, and the image bootstrap's download of pacman's distribution keyrings (archlinux-keyring, the Arch Linux ARM keyring) in build/Dockerfile.",
       "scope": ["build/**", "bin/**", "helpers/**", "ci/**", ".github/workflows/**", "pkgbuilds/**/PKGBUILD"],
       "severity": "high"
     },
@@ -14,7 +14,7 @@
     },
     {
       "id": "owners-approved-reviewed",
-      "rule": "A change to the \"approved\" list in release/owners.json lets a package directory provide another directory's package or replace a name that is not its own; pacman -Syu offers every replacement and defaults to yes. Flag every added, removed or widened approval, and ask the PR to say why it is an intended alternative (such as omarchy-dev providing omarchy) or a migration from an old package name. Flag an approval whose reason is missing or does not match the recipe.",
+      "rule": "A change to the \"approved\" list in release/owners.json lets a package directory provide another directory's package or replace a name that is not its own; pacman -Syu offers every replacement and defaults to yes. Flag every added, removed or widened approval, and ask the PR to say why it is an intended alternative (such as sigmaos-dev providing sigmaos) or a migration from an old package name. Flag an approval whose reason is missing or does not match the recipe.",
       "scope": ["release/owners.json"],
       "severity": "high"
     },

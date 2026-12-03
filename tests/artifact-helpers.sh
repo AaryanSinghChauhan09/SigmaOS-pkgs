@@ -15,7 +15,7 @@ mkdir -p "$T/built" "$T/artifact" "$T/out"
 echo epoch > "$T/built/$EPOCH"
 echo plain > "$T/built/$PLAIN"
 echo sig > "$T/built/$PLAIN.sig"
-echo db > "$T/built/omarchy.db.tar.zst"
+echo db > "$T/built/sigmaos.db.tar.zst"
 
 pack_packages "$T/built" "$T/artifact/packages.tar" || fail "pack"
 [[ "$(tar -tf "$T/artifact/packages.tar" | sort | tr '\n' ' ')" == "$PLAIN $EPOCH " ]] \
@@ -64,10 +64,10 @@ out=$(printf 'kernel kernel x86_64 edge,rc x86_64\nstub stub x86_64 edge x86_64\
 
 # Two recipes that declare one pkgbase publish one filename twice; whichever
 # artifact was collected last would silently replace the other (#1878).
-out=$(printf 'linux-omarchy kernel x86_64 edge x86_64\nlinux-omarchy-bore kernel x86_64 edge x86_64\n' \
+out=$(printf 'linux-sigmaos kernel x86_64 edge x86_64\nlinux-sigmaos-bore kernel x86_64 edge x86_64\n' \
   | plan_slots "$T/map" "$T/slots/edge" /dev/null 2>&1) \
   && fail "two recipes sharing a pkgbase were accepted"
-[[ $out == *"linux-omarchy-bore (x86_64) and linux-omarchy both build pkgbase kernel"* ]] \
+[[ $out == *"linux-sigmaos-bore (x86_64) and linux-sigmaos both build pkgbase kernel"* ]] \
   && pass "plan_slots: a pkgbase built by two recipes is refused" || fail "refusal: $out"
 
 # An entry that collects no file would publish nothing and read as success.

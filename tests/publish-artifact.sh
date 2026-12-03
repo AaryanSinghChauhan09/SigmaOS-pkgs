@@ -32,7 +32,7 @@ mkpkg() { # mkpkg <name> <pkgrel> <arch> [payload]
 A1=$(mkpkg alpha 1 any); A2=$(mkpkg alpha 2 any); B1=$(mkpkg beta 1 x86_64); C1=$(mkpkg gamma 1 aarch64)
 
 pub() { "$ROOT/bin/publish-artifact" --remote "$REMOTE" --mirror edge --arch x86_64 "$@" >"$T/out" 2>&1; }
-entries() { tar -tf "$REMOTE/edge/x86_64/omarchy.db.tar.zst" | grep '/$' | sort | tr '\n' ' '; }
+entries() { tar -tf "$REMOTE/edge/x86_64/sigmaos.db.tar.zst" | grep '/$' | sort | tr '\n' ' '; }
 pass() { echo "PASS: $1"; }
 fail() { echo "FAIL: $1"; cat "$T/out"; exit 1; }
 
@@ -54,7 +54,7 @@ pub "$A1" && grep -q 'already serves alpha 1.0-2' "$T/out" && [[ "$(entries)" ==
   && pass "an older version never takes the channel backwards" || fail "older version published"
 
 drop_alpha() {
-  ( cd "$REMOTE/edge/x86_64" && repo-remove --quiet omarchy.db.tar.zst alpha >/dev/null 2>&1 )
+  ( cd "$REMOTE/edge/x86_64" && repo-remove --quiet sigmaos.db.tar.zst alpha >/dev/null 2>&1 )
   [[ "$(entries)" == "beta-1.0-1/ " ]] || fail "fixture: could not drop alpha from the db"
 }
 

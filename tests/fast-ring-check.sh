@@ -95,9 +95,9 @@ out=$(printf '%s\n' libQt6Core.so.6 libpython3.14.so.1.0 libQt5Gui.so.5 libgtk-4
 [[ $out == $'libQt6Core.so.6\nlibpython3.14.so.1.0\nlibQt5Gui.so.5' ]] \
   && pass "Qt and libpython are the sonames that need rebuilds" || fail "rebuild sonames: $out"
 
-[[ $(channel_mirror stable x86_64) == 'https://stable-mirror.omarchy.org/$repo/os/$arch' ]] \
+[[ $(channel_mirror stable x86_64) == 'https://stable-mirror.sigmaos.org/$repo/os/$arch' ]] \
   && pass "stable resolves to its Arch snapshot" || fail "stable mirror"
-[[ $(channel_mirror rc aarch64) == 'https://arm-rc-mirror.omarchy.org/$arch/$repo' ]] \
+[[ $(channel_mirror rc aarch64) == 'https://arm-rc-mirror.sigmaos.org/$arch/$repo' ]] \
   && pass "aarch64 rc resolves to its SigmaOS ARM snapshot" || fail "aarch64 mirror"
 drifted=""
 for arch in x86_64 aarch64; do

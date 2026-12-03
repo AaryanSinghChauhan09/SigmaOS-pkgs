@@ -11,9 +11,9 @@ name: Publish merged packages
 #   GPG_PRIVATE_KEY, GPG_PASSPHRASE   the channel signing key
 #   R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ENDPOINT
 #   MAC_INSTALLER_DISPATCH_TOKEN (optional) fine-grained token for
-#     omacom/omarchy-mac-installer only, Contents: read and write; lets
+#     AaryanSinghChauhan09/sigmaos-mac-installer only, Contents: read and write; lets
 #     an edge aarch64 publish start that repo's Mac image check
-# OMARCHY_PUBLISH_PREFIX (environment variable, not secret) points a proof
+# SIGMAOS_PUBLISH_PREFIX (environment variable, not secret) points a proof
 # run at a scratch prefix inside the live bucket; empty means the real
 # channel paths.
 
@@ -106,7 +106,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.rebuild_count != '0'
     runs-on: ${{ fromJSON(matrix.runner) }}
-    # The droplets are x86, so aarch64 never builds there. omarchy-mac-boot
+    # The droplets are x86, so aarch64 never builds there. sigmaos-mac-boot
     # under QEMU took 2h47m; native arm64 and x86 kernels fit easily.
     timeout-minutes: 240
     permissions:
@@ -276,7 +276,7 @@ jobs:
           if (( failed )); then
             # Write the record now; the publish step will not run.
             jq -n --arg sha "${{ github.sha }}" --arg run "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
-              --arg prefix "${OMARCHY_PUBLISH_PREFIX:-}" --arg event "${{ github.event_name }}" \
+              --arg prefix "${SIGMAOS_PUBLISH_PREFIX:-}" --arg event "${{ github.event_name }}" \
               --slurpfile sources sources.jsonl --slurpfile plan <(jq -c '.include[]' <<<'${{ needs.changes.outputs.matrix }}' | jq -sc .) \
               '{time: (now|todate), commit:$sha, run:$run, event:$event, target: (if $prefix=="" then "live" else $prefix end), plan:$plan[0], sources:$sources, slots:[]}' \
               > publish-record.json
@@ -296,7 +296,7 @@ jobs:
           RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-          OMARCHY_PUBLISH_PREFIX: ${{ vars.OMARCHY_PUBLISH_PREFIX }}
+          SIGMAOS_PUBLISH_PREFIX: ${{ vars.SIGMAOS_PUBLISH_PREFIX }}
         # repo-add, gpg and bsdtar are Arch tools; run the publish inside the
         # builder image (host-native, edge) with the workspace mounted.
         run: |
@@ -305,7 +305,7 @@ jobs:
           if ! compgen -G "build-output/edge/*/*.pkg.tar.zst" >/dev/null; then
             echo "Nothing to publish: every requested package is already published at master's version."
             jq -n --arg sha "${{ github.sha }}" --arg run "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
-              --arg prefix "${OMARCHY_PUBLISH_PREFIX:-}" --arg event "${{ github.event_name }}" \
+              --arg prefix "${SIGMAOS_PUBLISH_PREFIX:-}" --arg event "${{ github.event_name }}" \
               --slurpfile sources sources.jsonl --slurpfile plan <(jq -c '.include[]' <<<'${{ needs.changes.outputs.matrix }}' | jq -sc .) \
               '{time: (now|todate), commit:$sha, run:$run, event:$event, target: (if $prefix=="" then "live" else $prefix end), plan:$plan[0], sources:$sources, slots:[]}' \
               > publish-record.json
@@ -319,12 +319,12 @@ jobs:
           # these build inputs under their key; pull that. Build only when no
           # image carries the key: a merge that changed build/ publishes
           # before the refresh it triggered has finished.
-          builder=omarchy-pkg-builder:latest-x86_64-edge
+          builder=sigmaos-pkg-builder:latest-x86_64-edge
           if ! docker image inspect "$builder" >/dev/null 2>&1; then
             key=$(bin/builder-image key --arch x86_64 --mirror edge)
-            published="ghcr.io/omacom/omarchy-pkg-builder:$key"
+            published="ghcr.io/AaryanSinghChauhan09/sigmaos-pkg-builder:$key"
             if docker pull --quiet "$published" &&
-              [[ $(docker image inspect "$published" --format '{{index .Config.Labels "org.omarchy.builder.key"}}') == "$key" ]]; then
+              [[ $(docker image inspect "$published" --format '{{index .Config.Labels "org.sigmaos.builder.key"}}') == "$key" ]]; then
               docker tag "$published" "$builder"
               echo "==> Builder image: pulled $published"
             else
@@ -340,7 +340,7 @@ jobs:
           # on the artifact list rather than the name.
           # pkgbase is read inside the builder image: the Ubuntu host has no
           # bsdtar. One container call maps every file to its pkgbase.
-          docker run --rm -v "$PWD:/w:ro" -w /w omarchy-pkg-builder:latest-x86_64-edge bash -c '
+          docker run --rm -v "$PWD:/w:ro" -w /w sigmaos-pkg-builder:latest-x86_64-edge bash -c '
             for f in build-output/edge/*/*.pkg.tar.zst; do
               printf "%s %s\n" "$f" "$(bsdtar -xOf "$f" .PKGINFO | awk -F" = " "\$1==\"pkgbase\"{print \$2}")"
             done' > pkgbase.txt
@@ -364,7 +364,7 @@ jobs:
           fi
           if [[ -n ${unmatched:-} ]]; then
             jq -n --arg sha "${{ github.sha }}" --arg run "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
-              --arg prefix "${OMARCHY_PUBLISH_PREFIX:-}" --arg event "${{ github.event_name }}" \
+              --arg prefix "${SIGMAOS_PUBLISH_PREFIX:-}" --arg event "${{ github.event_name }}" \
               --slurpfile sources sources.jsonl --slurpfile plan <(jq -c '.include[]' <<<'${{ needs.changes.outputs.matrix }}' | jq -sc .) \
               '{time: (now|todate), commit:$sha, run:$run, event:$event, target: (if $prefix=="" then "live" else $prefix end), plan:$plan[0], sources:$sources, slots:[]}' \
               > publish-record.json
@@ -393,12 +393,12 @@ jobs:
             done
           done
           if [[ -s mac-slots.txt ]] && ! docker run --rm \
-            -e OMARCHY_PUBLISH_PREFIX \
+            -e SIGMAOS_PUBLISH_PREFIX \
             -e RCLONE_CONFIG_R2_TYPE -e RCLONE_CONFIG_R2_PROVIDER -e RCLONE_CONFIG_R2_ENDPOINT -e RCLONE_CONFIG_R2_NO_CHECK_BUCKET \
             -e RCLONE_CONFIG_R2_ACCESS_KEY_ID -e RCLONE_CONFIG_R2_SECRET_ACCESS_KEY \
             -v "$PWD:/w:ro" -w /w \
-            omarchy-pkg-builder:latest-x86_64-edge \
-            bin/check-mac-set --remote R2:omarchy-pkgs --slots mac-slots.txt; then
+            sigmaos-pkg-builder:latest-x86_64-edge \
+            bin/check-mac-set --remote R2:sigmaos-pkgs --slots mac-slots.txt; then
             echo "::error title=Mac package set::this merge would leave rc or stable without the qualified Mac set; nothing published"
             while read -r mirror parch files; do record_slot "$mirror" "$parch" refused "$files"; done < mac-slots.txt
             status=1
@@ -410,12 +410,12 @@ jobs:
               echo "==> $mirror/$parch: $files"
               # shellcheck disable=SC2086 # $files is a space-separated list of package files
               if docker run --rm \
-                -e GPG_PRIVATE_KEY -e GPG_PASSPHRASE -e OMARCHY_PUBLISH_PREFIX \
+                -e GPG_PRIVATE_KEY -e GPG_PASSPHRASE -e SIGMAOS_PUBLISH_PREFIX \
                 -e RCLONE_CONFIG_R2_TYPE -e RCLONE_CONFIG_R2_PROVIDER -e RCLONE_CONFIG_R2_ENDPOINT -e RCLONE_CONFIG_R2_NO_CHECK_BUCKET \
                 -e RCLONE_CONFIG_R2_ACCESS_KEY_ID -e RCLONE_CONFIG_R2_SECRET_ACCESS_KEY \
                 -v "$PWD:/w:ro" -w /w \
-                omarchy-pkg-builder:latest-x86_64-edge \
-                bin/publish-artifact --remote R2:omarchy-pkgs --mirror "$mirror" --arch "$parch" $files; then
+                sigmaos-pkg-builder:latest-x86_64-edge \
+                bin/publish-artifact --remote R2:sigmaos-pkgs --mirror "$mirror" --arch "$parch" $files; then
                 record_slot "$mirror" "$parch" published "$files"
               else
                 record_slot "$mirror" "$parch" failed "$files"
@@ -425,7 +425,7 @@ jobs:
             done
           done
           jq -n --arg sha "${{ github.sha }}" --arg run "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
-            --arg prefix "${OMARCHY_PUBLISH_PREFIX:-}" --arg event "${{ github.event_name }}" \
+            --arg prefix "${SIGMAOS_PUBLISH_PREFIX:-}" --arg event "${{ github.event_name }}" \
             --slurpfile slots slots.jsonl --slurpfile sources sources.jsonl --slurpfile plan <(jq -c '.include[]' <<<'${{ needs.changes.outputs.matrix }}' | jq -sc .) \
             '{time: (now|todate), commit:$sha, run:$run, event:$event, target: (if $prefix=="" then "live" else $prefix end), plan:$plan[0], sources:$sources, slots:$slots}' \
             > publish-record.json
@@ -448,7 +448,7 @@ jobs:
           RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-          OMARCHY_PUBLISH_PREFIX: ${{ vars.OMARCHY_PUBLISH_PREFIX }}
+          SIGMAOS_PUBLISH_PREFIX: ${{ vars.SIGMAOS_PUBLISH_PREFIX }}
         run: |
           set -euo pipefail
           # The fast-ring pkgbases of this merge, per channel and architecture.
@@ -469,9 +469,9 @@ jobs:
           fi
 
           # The Publish step skips its image pull when it has nothing new.
-          builder=omarchy-pkg-builder:latest-x86_64-edge
+          builder=sigmaos-pkg-builder:latest-x86_64-edge
           if ! docker image inspect "$builder" >/dev/null 2>&1; then
-            published="ghcr.io/omacom/omarchy-pkg-builder:$(bin/builder-image key --arch x86_64 --mirror edge)"
+            published="ghcr.io/AaryanSinghChauhan09/sigmaos-pkg-builder:$(bin/builder-image key --arch x86_64 --mirror edge)"
             if docker pull --quiet "$published"; then
               docker tag "$published" "$builder"
             else
@@ -497,11 +497,11 @@ jobs:
               [[ -n $list ]] || continue
               # shellcheck disable=SC2086 # $list is a space-separated list of pkgbases
               if ! docker run --rm \
-                -e OMARCHY_PUBLISH_PREFIX \
+                -e SIGMAOS_PUBLISH_PREFIX \
                 -e RCLONE_CONFIG_R2_TYPE -e RCLONE_CONFIG_R2_PROVIDER -e RCLONE_CONFIG_R2_ENDPOINT -e RCLONE_CONFIG_R2_NO_CHECK_BUCKET \
                 -e RCLONE_CONFIG_R2_ACCESS_KEY_ID -e RCLONE_CONFIG_R2_SECRET_ACCESS_KEY \
                 -v "$PWD:/w:ro" -v "$RUNNER_TEMP/fast-ring:/out" -w /w "$builder" \
-                bin/promote-channel --remote R2:omarchy-pkgs --fast-ring --from edge --to "$mirror" --arch "$parch" \
+                bin/promote-channel --remote R2:sigmaos-pkgs --fast-ring --from edge --to "$mirror" --arch "$parch" \
                   --dry-run --record /out/preflight.jsonl $list; then
                 echo "::error title=Mac package set::the fast-ring catch-up into $mirror/$parch was refused; nothing published"
                 jq -nc --arg m "$mirror" --arg a "$parch" --arg bases "$list" --slurpfile r "$RUNNER_TEMP/fast-ring/preflight.jsonl" \
@@ -520,11 +520,11 @@ jobs:
               [[ -n $list ]] || continue
               # shellcheck disable=SC2086 # $list is a space-separated list of pkgbases
               if ! docker run --rm \
-                -e GPG_PRIVATE_KEY -e GPG_PASSPHRASE -e OMARCHY_PUBLISH_PREFIX \
+                -e GPG_PRIVATE_KEY -e GPG_PASSPHRASE -e SIGMAOS_PUBLISH_PREFIX \
                 -e RCLONE_CONFIG_R2_TYPE -e RCLONE_CONFIG_R2_PROVIDER -e RCLONE_CONFIG_R2_ENDPOINT -e RCLONE_CONFIG_R2_NO_CHECK_BUCKET \
                 -e RCLONE_CONFIG_R2_ACCESS_KEY_ID -e RCLONE_CONFIG_R2_SECRET_ACCESS_KEY \
                 -v "$PWD:/w:ro" -v "$RUNNER_TEMP/fast-ring:/out" -w /w "$builder" \
-                bin/promote-channel --remote R2:omarchy-pkgs --fast-ring --from edge --to "$mirror" --arch "$parch" \
+                bin/promote-channel --remote R2:sigmaos-pkgs --fast-ring --from edge --to "$mirror" --arch "$parch" \
                   --record /out/record.jsonl $list; then
                 status=1
                 break 2
@@ -547,14 +547,14 @@ jobs:
           path: publish-record.json
           retention-days: 90
 
-      # Tell omarchy-mac-installer which aarch64 packages just reached edge;
+      # Tell sigmaos-mac-installer which aarch64 packages just reached edge;
       # it decides whether its Mac image needs a rebuild. Opt-in: without
       # MAC_INSTALLER_DISPATCH_TOKEN in the publish environment the script
       # prints a notice and sends nothing. Never fails the publish (the packages are
       # already out), and sends nothing for x86_64-only or proof publishes.
       # Runs after a failed publish too: edge/aarch64 goes before rc and
       # stable, and the record shows whether its slot landed.
-      - name: Notify omarchy-mac-installer
+      - name: Notify sigmaos-mac-installer
         if: ${{ !cancelled() && github.ref == 'refs/heads/master' }}
         continue-on-error: true
         env:
@@ -609,10 +609,10 @@ jobs:
         run: |
           curl -fsSL https://downloads.rclone.org/rclone-current-linux-amd64.zip -o rclone.zip && unzip -jq rclone.zip '*/rclone' && chmod +x rclone
           # One JSON object per line, newest last. Served at
-          # https://pkgs.omarchy.org/publish-log.jsonl
-          ./rclone copy R2:omarchy-pkgs/publish-log.jsonl . --s3-no-head 2>/dev/null || : > publish-log.jsonl
+          # https://pkgs.sigmaos.org/publish-log.jsonl
+          ./rclone copy R2:sigmaos-pkgs/publish-log.jsonl . --s3-no-head 2>/dev/null || : > publish-log.jsonl
           jq -c . publish-record.json >> publish-log.jsonl
-          ./rclone copyto publish-log.jsonl R2:omarchy-pkgs/publish-log.jsonl --s3-no-head
+          ./rclone copyto publish-log.jsonl R2:sigmaos-pkgs/publish-log.jsonl --s3-no-head
           echo "log now has $(wc -l < publish-log.jsonl) entries"
 
       - name: Comment on the merged PR

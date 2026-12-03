@@ -50,7 +50,7 @@ jobs:
           PY
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: omacom/linux-aurora
+          repository: AaryanSinghChauhan09/linux-aurora
           ref: ${{ steps.pins.outputs.kernel }}
           path: kernel
           persist-credentials: false
@@ -89,7 +89,7 @@ jobs:
           match = re.search(r'^_commit=([0-9a-f]{40})$', (package / 'PKGBUILD').read_text(), re.M)
           if not match:
               raise SystemExit('Expected a full baseline kernel commit pin')
-          url = f'https://raw.githubusercontent.com/omacom/linux-aurora/{match[1]}/arch/arm64/configs/asahi.config'
+          url = f'https://raw.githubusercontent.com/AaryanSinghChauhan09/linux-aurora/{match[1]}/arch/arm64/configs/asahi.config'
           with urllib.request.urlopen(url, timeout=60) as response:
               (package / 'kernel-asahi.config').write_bytes(response.read())
           PY

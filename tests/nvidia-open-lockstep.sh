@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-# Every linux-omarchy recipe builds its $kernel-nvidia-open modules from the
+# Every linux-sigmaos recipe builds its $kernel-nvidia-open modules from the
 # driver nvidia-open-dkms ships, pinned to nvidia-utils, which
 # lib32-nvidia-utils pins too. A driver update that misses one of them ships
 # modules that no longer match nvidia-utils, a userspace pacman cannot
@@ -10,8 +10,8 @@ set -euo pipefail
 REPO_ROOT=$(realpath "${BASH_SOURCE[0]%/*}/..")
 PKGBUILDS=${1:-"$REPO_ROOT/pkgbuilds"}
 DKMS="$PKGBUILDS/nvidia-open-dkms"
-ARM_KERNEL="$PKGBUILDS/linux-omarchy-aarch64"
-KERNELS=(linux-omarchy linux-omarchy-eevdf linux-omarchy-muqss linux-omarchy-aarch64)
+ARM_KERNEL="$PKGBUILDS/linux-sigmaos-aarch64"
+KERNELS=(linux-sigmaos linux-sigmaos-eevdf linux-sigmaos-muqss linux-sigmaos-aarch64)
 DRIVER=(nvidia-utils nvidia-open-dkms lib32-nvidia-utils)
 
 fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
@@ -38,13 +38,13 @@ mapfile -t dkms_patches < <(recipe aarch64 "$DKMS" 'printf "%s\n" "${source_aarc
 
 for patch in "${dkms_patches[@]}"; do
   copy="nvidia-$patch"
-  printf '%s\n' "${kernel_sources[@]}" | grep -qxF "$copy" || fail "linux-omarchy-aarch64 does not build with $copy"
+  printf '%s\n' "${kernel_sources[@]}" | grep -qxF "$copy" || fail "linux-sigmaos-aarch64 does not build with $copy"
   cmp -s "$DKMS/$patch" "$ARM_KERNEL/$copy" || fail "$ARM_KERNEL/$copy differs from nvidia-open-dkms's $patch"
 done
 
 for source in "${kernel_sources[@]}"; do
   [[ $source == nvidia-*.patch ]] || continue
-  printf '%s\n' "${dkms_patches[@]}" | grep -qxF "${source#nvidia-}" || fail "linux-omarchy-aarch64 carries $source, which nvidia-open-dkms dropped"
+  printf '%s\n' "${dkms_patches[@]}" | grep -qxF "${source#nvidia-}" || fail "linux-sigmaos-aarch64 carries $source, which nvidia-open-dkms dropped"
 done
 
 echo "NVIDIA $version in ${#DRIVER[@]} driver recipes and ${#KERNELS[@]} kernels, ${#dkms_patches[@]} ARM patches in step"

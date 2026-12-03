@@ -9,16 +9,16 @@ pass() { echo "PASS: $1"; }
 fail() { echo "FAIL: $1"; exit 1; }
 
 recipe() { # recipe <name> <arches> [package.json]
-  mkdir -p "$T/pkgbuilds/$1/.omarchy"
+  mkdir -p "$T/pkgbuilds/$1/.sigmaos"
   printf 'pkgname=%s\npkgver=1\npkgrel=1\narch=(%s)\n' "$1" "$2" > "$T/pkgbuilds/$1/PKGBUILD"
-  echo "${3:-"{\"source\": \"local\"}"}" > "$T/pkgbuilds/$1/.omarchy/package.json"
+  echo "${3:-"{\"source\": \"local\"}"}" > "$T/pkgbuilds/$1/.sigmaos/package.json"
 }
 recipe everywhere "x86_64 aarch64"
 recipe arm-only "aarch64"
 recipe icon-theme "any"
 sed -i 's/^pkgname=icon-theme$/pkgbase=icons\npkgname=(icons-light icons-dark)/' "$T/pkgbuilds/icon-theme/PKGBUILD"
 
-plan() { OMARCHY_PKGBUILDS="$T/pkgbuilds" "$ROOT/bin/unpublish-plan" "$@" 2>"$T/err"; }
+plan() { SIGMAOS_PKGBUILDS="$T/pkgbuilds" "$ROOT/bin/unpublish-plan" "$@" 2>"$T/err"; }
 line() { grep "^$1=" <<<"$out" | cut -d= -f2-; }
 
 out=$(plan --channels "stable" arm-only gone) || fail "arm-only refused: $(cat "$T/err")"

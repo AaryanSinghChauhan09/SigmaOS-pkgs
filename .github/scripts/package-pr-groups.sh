@@ -8,8 +8,8 @@
 # One PR per package, so a package whose build fails holds back only itself.
 # A group holding a package marked "review": true carries "review": true, and
 # package-prs.yml opens it as a draft without arming auto-merge.
-# Packages pinned from the same upstream branch (omarchy-dev and
-# omarchy-settings-dev) share a PR: sync-upstream moves them in lockstep, and
+# Packages pinned from the same upstream branch (sigmaos-dev and
+# sigmaos-settings-dev) share a PR: sync-upstream moves them in lockstep, and
 # merging one without the other would ship the pair from different commits.
 # Branch names come from sync-pr-branch.sh, so a scheduled run and a dispatch
 # naming the same packages update the same PR.
@@ -24,9 +24,9 @@ git diff --binary -- pkgbuilds > "$patch"
 declare -A members=() review=()
 while IFS= read -r package; do
   key=$(jq -r '(.upstream.watch? | objects | select(has("git_branch")) | "\(.git_branch)#\(.branch)") // empty' \
-    "pkgbuilds/$package/.omarchy/package.json" 2>/dev/null || true)
+    "pkgbuilds/$package/.sigmaos/package.json" 2>/dev/null || true)
   members["${key:-$package}"]+="$package "
-  if [[ $(jq -r '.review == true' "pkgbuilds/$package/.omarchy/package.json" 2>/dev/null) == true ]]; then
+  if [[ $(jq -r '.review == true' "pkgbuilds/$package/.sigmaos/package.json" 2>/dev/null) == true ]]; then
     review["${key:-$package}"]=1
   fi
 done < <(git diff --name-only -- pkgbuilds | cut -d/ -f2 | sort -u)

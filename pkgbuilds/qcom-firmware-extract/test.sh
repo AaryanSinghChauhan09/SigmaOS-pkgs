@@ -122,7 +122,7 @@ printf '%s\0' "$firmware_path/dotXmbn" >"$node/firmware-name"
 run_extractor --install --no-rebuild -d "$driver_store"
 printf '%s\0' "$firmware_path/dot.mbn" >"$node/firmware-name"
 run_extractor --install --no-rebuild -d "$driver_store"
-[[ $(grep -c /dot "$scratch/root/var/lib/omarchy/qcom-firmware/manifest") == 2 ]]
+[[ $(grep -c /dot "$scratch/root/var/lib/sigmaos/qcom-firmware/manifest") == 2 ]]
 echo "ok - manifest updates match firmware names exactly"
 
 # A packaged zap shader still needs an initramfs entry when nothing is missing.
@@ -497,7 +497,7 @@ run_board --stage "$board/stage" -d "$board/store"
 [[ $(grep -c . "$board/stage/manifest") == 2 ]]
 run_board --install --no-rebuild -d "$board/store"
 [[ $(<"$board/firmware/updates/$adsp") == store-adsp && ! -e $board/firmware/updates/$router ]]
-if grep -Fq "$router" "$board/root/var/lib/omarchy/qcom-firmware/manifest"; then
+if grep -Fq "$router" "$board/root/var/lib/sigmaos/qcom-firmware/manifest"; then
   echo "not ok - provided firmware is recorded as extracted" >&2
   exit 1
 fi
@@ -546,7 +546,7 @@ cp "$board/list.saved" "$board_list"
 # A copy an earlier run installed before the name was listed is left in place,
 # with a note, and no longer recorded. It is never removed, even with the same
 # bytes, because a board's own tool may have written that file.
-board_manifest="$board/root/var/lib/omarchy/qcom-firmware/manifest"
+board_manifest="$board/root/var/lib/sigmaos/qcom-firmware/manifest"
 board_updates="$board/firmware/updates"
 install_unlisted_router() {
   rm -f "$board_updates/$router"
@@ -746,7 +746,7 @@ printf '%s 0 test\n%s 0 test\n' "$cdsp" "$cdsp_dtb" >"$cdsp_stage/manifest"
   [[ ! -e $rt/fw/updates/$path/cdsp_dtbs.elf && ! -e $rt/fw/updates/$path/qcdxkmsuc8380.mbn ]]
   [[ $(<"$rt/fw/updates/$path/qcadsp8380.mbn") == edited ]]
   grep -Fq "keeping $rt/fw/updates/$path/qcadsp8380.mbn" "$rt/err"
-  [[ $(cut -d' ' -f1 "$rt/root/var/lib/omarchy/qcom-firmware/manifest") == "$path/qcadsp8380.mbn" ]]
+  [[ $(cut -d' ' -f1 "$rt/root/var/lib/sigmaos/qcom-firmware/manifest") == "$path/qcadsp8380.mbn" ]]
   grep -Fq "$rt/fw/$path/qcdxkmsuc8380.mbn.xz" "$rt/root/etc/mkinitcpio.conf.d/qcom-firmware.conf"
   echo "ok - --retire removes unchanged copies once packages ship their whole node, and the zap shader entry follows"
 )
@@ -761,7 +761,7 @@ printf '%s 0 test\n%s 0 test\n' "$cdsp" "$cdsp_dtb" >"$cdsp_stage/manifest"
   fresh() {
     local spec name
     rm -rf "$rs"
-    mkdir -p "$rs/fw/$p" "$rs/fw/updates/$p" "$rs/root/var/lib/omarchy/qcom-firmware"
+    mkdir -p "$rs/fw/$p" "$rs/fw/updates/$p" "$rs/root/var/lib/sigmaos/qcom-firmware"
     for spec in "$@"; do
       mkdir -p "$rs/dt/${spec%%:*}"
       for name in ${spec#*:}; do
@@ -772,7 +772,7 @@ printf '%s 0 test\n%s 0 test\n' "$cdsp" "$cdsp_dtb" >"$cdsp_stage/manifest"
   copied() {
     printf 'windows-%s' "$1" >"$rs/fw/updates/$p/$1"
     printf '%s %s /windows/%s 2026-01-01T00:00:00Z\n' "$p/$1" \
-      "$(sha256sum <"$rs/fw/updates/$p/$1" | cut -d' ' -f1)" "$1" >>"$rs/root/var/lib/omarchy/qcom-firmware/manifest"
+      "$(sha256sum <"$rs/fw/updates/$p/$1" | cut -d' ' -f1)" "$1" >>"$rs/root/var/lib/sigmaos/qcom-firmware/manifest"
   }
   packaged() { printf 'packaged-%s' "$1" >"$rs/fw/$p/$1"; }
   retire() {
@@ -826,7 +826,7 @@ printf '%s 0 test\n%s 0 test\n' "$cdsp" "$cdsp_dtb" >"$cdsp_stage/manifest"
   rm -r "$rs/fw/updates/qcom"
   ln -s ../qcom "$rs/fw/updates/qcom"
   printf '%s %s /windows/a 2026-01-01T00:00:00Z\n' "$p/a.mbn" \
-    "$(sha256sum <"$rs/fw/$p/a.mbn" | cut -d' ' -f1)" >"$rs/root/var/lib/omarchy/qcom-firmware/manifest"
+    "$(sha256sum <"$rs/fw/$p/a.mbn" | cut -d' ' -f1)" >"$rs/root/var/lib/sigmaos/qcom-firmware/manifest"
   retire
   [[ -f $rs/fw/$p/a.mbn ]]
 

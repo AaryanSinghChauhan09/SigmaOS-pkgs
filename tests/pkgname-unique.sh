@@ -1,7 +1,7 @@
 #!/bin/bash
 # One pkgname is built by one directory, per architecture. Two directories that
 # build the same name publish the same filenames, and whichever artifact is
-# collected last wins: #1878 built linux-omarchy as pkgbase linux-omarchy-bore,
+# collected last wins: #1878 built linux-sigmaos as pkgbase linux-sigmaos-bore,
 # collided with the transitional package of that name, and edge kept the stub.
 set -euo pipefail
 ROOT=$(realpath "${BASH_SOURCE[0]%/*}/..")
@@ -13,7 +13,7 @@ fail() { echo "FAIL: $1"; exit 1; }
 claim() {
   local root="$1" pkgdir
   for pkgdir in "$root"/*/; do
-    (cd "$pkgdir" && env -u OMARCHY_SRC bash -c '
+    (cd "$pkgdir" && env -u SIGMAOS_SRC bash -c '
       source ./PKGBUILD >/dev/null 2>&1 || exit 0
       names=("${pkgname[@]}")
       (( ${#names[@]} )) || names=("${pkgbase:-}")

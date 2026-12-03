@@ -147,8 +147,8 @@ jobs:
         Automated update of a package that tracks an upstream vendor release
         feed or branch tip rather than the AUR.
 
-        Release watches and providers are declared in `.omarchy/package.json`;
-        exceptional feeds use `.omarchy/upstream.sh`. This PR auto-merges once
+        Release watches and providers are declared in `.sigmaos/package.json`;
+        exceptional feeds use `.sigmaos/upstream.sh`. This PR auto-merges once
         the build checks pass. A failing build leaves it open for a maintainer
         without holding back any other package.
     secrets:

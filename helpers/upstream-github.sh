@@ -1,7 +1,7 @@
 # Declarative upstream providers for bin/sync-upstream.
 #
 # A package whose upstream ships tagged GitHub releases needs no upstream.sh
-# hook: the whole feed is data, declared in .omarchy/package.json --
+# hook: the whole feed is data, declared in .sigmaos/package.json --
 #
 #   "upstream": {
 #     "github": "jdx/mise",
@@ -77,7 +77,7 @@ github_fetch_releases() {
   fi
 }
 
-# Hooks (.omarchy/upstream.sh) fetch from the API with their own plain curl,
+# Hooks (.sigmaos/upstream.sh) fetch from the API with their own plain curl,
 # so without this they run at the anonymous 60 an hour and fail with a 403
 # whenever other jobs on the runner's IP spent it. A curlrc in CURL_HOME
 # points every curl in this run at a netrc that holds the token for

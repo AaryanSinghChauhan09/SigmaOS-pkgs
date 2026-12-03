@@ -1,4 +1,4 @@
-# Common path variables for Omarchy package build system
+# Common path variables for SigmaOS package build system
 # This file should be sourced after setting BUILD_ROOT
 
 # Default architecture and mirror
@@ -25,7 +25,7 @@ require_valid_arch() {
 # Architectures CI builds and publishes: bin/build-matrix plans a PR build for
 # each one a package supports, publish.yml ships them, and anything deciding
 # what a merge has to rebuild (bin/sync-rebuilds) or whether a channel holds a
-# version (bin/omarchy-release) follows this list. CI_ARCHES overrides it.
+# version (bin/sigmaos-release) follows this list. CI_ARCHES overrides it.
 CI_ARCHES="${CI_ARCHES:-x86_64 aarch64}"
 
 ci_arches() {
@@ -67,7 +67,7 @@ PKGBUILDS_DIR="$BUILD_ROOT/pkgbuilds"
 # A local copy of a channel, mounted into the build container. bin/build
 # creates it empty; with no local database, build/build.sh plans against the
 # channel's published database instead.
-REPO_ROOT="$BUILD_ROOT/pkgs.omarchy.org"
+REPO_ROOT="$BUILD_ROOT/pkgs.sigmaos.org"
 
 # Function to update architecture and mirror-specific paths
 # Call this after changing ARCH or MIRROR variables

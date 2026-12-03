@@ -69,7 +69,7 @@ jobs:
             ghcr.io/archlinux/archlinux:base-devel bash -lc '
               set -euo pipefail
 
-              printf "Server = https://mirror.omarchy.org/\$repo/os/\$arch\n" > /etc/pacman.d/mirrorlist
+              printf "Server = https://mirror.sigmaos.org/\$repo/os/\$arch\n" > /etc/pacman.d/mirrorlist
               pacman -Syu --noconfirm jq
 
               groupadd -g "$HOST_GID" runner

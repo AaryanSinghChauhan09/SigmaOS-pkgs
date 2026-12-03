@@ -41,8 +41,8 @@ pack_packages() {
 # A plan entry owns the files whose .PKGINFO pkgbase is the one its recipe
 # declares. Two entries may not declare one pkgbase for an architecture: both
 # would publish the same filenames, and whichever artifact was collected last
-# would replace the other. #1878 built linux-omarchy as pkgbase
-# linux-omarchy-bore, so edge kept the 2.6 KB transitional stub and the 7.2.14
+# would replace the other. #1878 built linux-sigmaos as pkgbase
+# linux-sigmaos-bore, so edge kept the 2.6 KB transitional stub and the 7.2.14
 # kernel never shipped.
 plan_slots() {
   local map=$1 output=$2 skip=${3:-/dev/null}

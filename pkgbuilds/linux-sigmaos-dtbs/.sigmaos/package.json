@@ -1,0 +1,11 @@
+{
+  "source": "local",
+  "rebuild_on": [
+    "linux-sigmaos-aarch64"
+  ],
+  "rebuilt_against": {
+    "aarch64": {
+      "linux-sigmaos-aarch64": "7.3-77"
+    }
+  }
+}

@@ -22,9 +22,9 @@ cp "$ROOT/bin/promote-channel" "$ROOT/bin/publish-artifact" "$ROOT/bin/check-mac
 PKGBUILDS_DIR="$T/root/pkgbuilds"
 recipe() { # recipe <dir> <metadata json> <arch...>
   local dir=$1 meta=$2; shift 2
-  mkdir -p "$PKGBUILDS_DIR/$dir/.omarchy"
+  mkdir -p "$PKGBUILDS_DIR/$dir/.sigmaos"
   echo "pkgname=$dir arch=($*)" > "$PKGBUILDS_DIR/$dir/PKGBUILD"
-  echo "$meta" > "$PKGBUILDS_DIR/$dir/.omarchy/package.json"
+  echo "$meta" > "$PKGBUILDS_DIR/$dir/.sigmaos/package.json"
 }
 recipe mac-kernel '{"source": "local"}' aarch64
 recipe mac-boot '{"source": "local"}' aarch64
@@ -75,7 +75,7 @@ promote() { # promote <from> <to> <arch> [flags and pkgbases...]
   : > "$T/record"
   "$BIN/promote-channel" --remote "$REMOTE" --from "$from" --to "$to" --arch "$arch" --record "$T/record" "$@" >"$T/out" 2>&1
 }
-entries() { tar -tf "$REMOTE/$1/$2/omarchy.db.tar.zst" | grep '/$' | tr -d / | sort | tr '\n' ' '; }
+entries() { tar -tf "$REMOTE/$1/$2/sigmaos.db.tar.zst" | grep '/$' | tr -d / | sort | tr '\n' ' '; }
 mac_result() { jq -r 'select(.type=="mac-set") | .result' "$T/record" | tail -1; }
 names() { jq -r 'select(.type=="mac-set") | .problems[].package' "$T/record" | sort -u | tr '\n' ' '; }
 says() { jq -e --arg re "$1" 'select(.type=="mac-set") | any(.problems[]; .problem | test($re))' "$T/record" >/dev/null; }
@@ -201,8 +201,8 @@ fi
 # --- the inventory itself ------------------------------------------------------
 cp "$T/root/release/mac-inventory.txt" "$T/inventory"
 echo "mac-kernel 1.0-1" >> "$T/root/release/mac-inventory.txt"
-if "$BIN/check-mac-set" --channel rc --arch aarch64 --before "$REMOTE/rc/aarch64/omarchy.db.tar.zst" \
-  --after "$REMOTE/rc/aarch64/omarchy.db.tar.zst" >"$T/out" 2>&1; then
+if "$BIN/check-mac-set" --channel rc --arch aarch64 --before "$REMOTE/rc/aarch64/sigmaos.db.tar.zst" \
+  --after "$REMOTE/rc/aarch64/sigmaos.db.tar.zst" >"$T/out" 2>&1; then
   fail "an inventory listing a pkgbase twice should be refused"
 else
   [[ $? == 2 ]] && grep -q 'lists mac-kernel twice' "$T/out" && pass "a malformed inventory is a usage error" || fail "duplicate inventory"
@@ -240,7 +240,7 @@ if promote edge rc aarch64 --fast-ring; then fail "a refused fast-ring promotion
 # A failure of the check itself refuses too: building the view the plan
 # would leave, or running check-mac-set.
 pub edge aarch64 $(mkpkg alpha 5 aarch64)
-db="$REMOTE/edge/aarch64/omarchy.db.tar.zst"
+db="$REMOTE/edge/aarch64/sigmaos.db.tar.zst"
 cp "$db" "$T/edge.db"
 mkdir "$T/edge.d" && bsdtar -xf "$db" -C "$T/edge.d"
 mv "$T/edge.d/alpha-1.0-5" "$T/edge.d/alpha-entry"

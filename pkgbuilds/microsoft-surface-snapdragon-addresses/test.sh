@@ -12,7 +12,7 @@ fail() {
 }
 
 source "$package_dir/PKGBUILD"
-[[ " ${arch[*]} " == " aarch64 " && " ${groups[*]} " == *" omarchy-platform-qualcomm "* ]] ||
+[[ " ${arch[*]} " == " aarch64 " && " ${groups[*]} " == *" sigmaos-platform-qualcomm "* ]] ||
   fail "the package is tagged Qualcomm-only for aarch64"
 
 # Bluetooth: the controller gets the firmware address variable minus one.

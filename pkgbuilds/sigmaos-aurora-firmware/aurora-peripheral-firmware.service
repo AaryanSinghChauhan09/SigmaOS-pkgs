@@ -1,0 +1,12 @@
+[Unit]
+Description=Load Apple peripherals after per-machine firmware is available
+DefaultDependencies=no
+Wants=sigmaos-vendorfw-initrd.service
+After=sigmaos-vendorfw-initrd.service
+Before=cryptsetup-pre.target initrd-root-device.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/sigmaos/initcpio/aurora-peripheral-firmware.sh

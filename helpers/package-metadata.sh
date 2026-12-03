@@ -1,7 +1,7 @@
-# Package metadata helpers for Omarchy package build tooling
+# Package metadata helpers for SigmaOS package build tooling
 #
 # Expects package directories in $PKGBUILDS_DIR, each with:
-#   .omarchy/package.json
+#   .sigmaos/package.json
 #
 # Minimal schema (legacy source:aur remains readable for initial imports):
 #   { "source": "local" }
@@ -34,7 +34,7 @@ fi
 
 metadata_file_for_dir() {
   local pkgdir="$1"
-  echo "$pkgdir/.omarchy/package.json"
+  echo "$pkgdir/.sigmaos/package.json"
 }
 
 package_dir_for_name() {
@@ -158,7 +158,7 @@ package_pkgbuild_var() {
   local var="$2"
   local arch="${3:-${ARCH:-x86_64}}"
 
-  (cd "$pkgdir" && env -u OMARCHY_SRC CARCH="$arch" bash -c '
+  (cd "$pkgdir" && env -u SIGMAOS_SRC CARCH="$arch" bash -c '
     source PKGBUILD >/dev/null 2>&1
     rc=$?
     printf "%s\n" "${!1:-}"
@@ -183,7 +183,7 @@ package_arches() {
   local pkgdir="$1"
   local arch="${2:-${ARCH:-x86_64}}"
 
-  (cd "$pkgdir" && env -u OMARCHY_SRC CARCH="$arch" bash -c '
+  (cd "$pkgdir" && env -u SIGMAOS_SRC CARCH="$arch" bash -c '
     source PKGBUILD >/dev/null 2>&1
     printf "%s\n" "${arch[*]}"
   ')
@@ -213,9 +213,9 @@ package_version_is_published() {
   return 1
 }
 
-# A pinned package's version is set per release by bin/omarchy-release on the
+# A pinned package's version is set per release by bin/sigmaos-release on the
 # rc branch, not by whatever the current checkout happens to say. Only the
-# release-candidate build (release-rc.yml, which sets OMARCHY_RC_PINS=1 after
+# release-candidate build (release-rc.yml, which sets SIGMAOS_RC_PINS=1 after
 # taking the rc branch's pins) may build it for rc; otherwise master's shipped
 # pins would try to overwrite an in-flight RC with an older version.
 package_is_pinned() {
@@ -243,7 +243,7 @@ package_builds_for_mirror() {
       # stable: the rc channel's Arch base can be sitting anywhere between
       # stable's snapshot and edge's, so an artifact linked against stable's
       # libraries is not necessarily correct for rc.
-      package_is_pinned "$pkgdir" && { [[ -n "${OMARCHY_RC_PINS:-}" ]]; return; }
+      package_is_pinned "$pkgdir" && { [[ -n "${SIGMAOS_RC_PINS:-}" ]]; return; }
       package_is_fast_ring "$pkgdir"
       ;;
     stable)
@@ -263,7 +263,7 @@ package_builds_for_mirror() {
 package_moves_to_channel() {
   local pkgdir="$1" channel="$2"
   # Pinned packages build natively in rc from the release pin. That the
-  # advancing environment lacks OMARCHY_RC_PINS (so *it* may not build them)
+  # advancing environment lacks SIGMAOS_RC_PINS (so *it* may not build them)
   # does not make the edge copy movable over the pin's artifact — edge's
   # version can be ahead of the in-flight RC.
   [[ "$channel" == "rc" ]] && package_is_pinned "$pkgdir" && return 1
@@ -283,7 +283,7 @@ package_dirs() {
 
 package_has_upstream_hook() {
   local pkgdir="$1"
-  [[ -f "$pkgdir/.omarchy/upstream.sh" ]]
+  [[ -f "$pkgdir/.sigmaos/upstream.sh" ]]
 }
 
 package_has_upstream_provider() {
@@ -393,7 +393,7 @@ package_extract_vcs_hash_from_version() {
 package_first_git_source() {
   local pkgdir="$1"
 
-  (cd "$pkgdir" && env -u OMARCHY_SRC bash -c '
+  (cd "$pkgdir" && env -u SIGMAOS_SRC bash -c '
     source PKGBUILD 2>/dev/null
     for s in "${source[@]}"; do
       url="${s#*::}"
@@ -647,7 +647,7 @@ package_runner() {
   local name="$1" arch="$2"
 
   if [[ $arch != aarch64 ]]; then
-    echo '["self-hosted","omarchy-builder"]'
+    echo '["self-hosted","sigmaos-builder"]'
     return
   fi
   case "$name" in

@@ -49,7 +49,7 @@ source "$package_dir/PKGBUILD"
   fail "the package selects the reference board record tested on the laptop"
 [[ " ${options[*]} " == *" !strip "* ]] ||
   fail "the ELF board data is packaged without stripping"
-[[ " ${arch[*]} " == " aarch64 " && " ${groups[*]} " == *" omarchy-platform-qualcomm "* ]] ||
+[[ " ${arch[*]} " == " aarch64 " && " ${groups[*]} " == *" sigmaos-platform-qualcomm "* ]] ||
   fail "the package is tagged Qualcomm-only for aarch64"
 grep -q "^_audioreach_commit=b4c1510fe6686ab8053715a02c34bec875ca5c6c$" "$package_dir/PKGBUILD" ||
   fail "the topology builds from pinned AudioReach source"
@@ -66,7 +66,7 @@ done
 
 # The board list holds what the boot firmware starts and the router images this
 # package copies itself, so the extractor still copies the ADSP and CDSP from
-# Windows (Omarchy's DSP check looks for the ADSP in --list-missing).
+# Windows (SigmaOS's DSP check looks for the ADSP in --list-missing).
 listed=$(sed 's/#.*//; s/[[:space:]]//g; /^$/d' "$package_dir/qcom-firmware-extract-provided.list")
 [[ $listed == $'qcom/glymur/microsoft/surface-laptop8/soccp.mbn\nqcom/glymur/microsoft/surface-laptop8/soccp_dtb.mbn\nqcom/glymur/surface-laptop8/usb4-router-legacy.bin\nqcom/glymur/surface-laptop8/usb4-router-v2.bin' ]] ||
   fail "the extractor's board list names the SOCCP pair and the two router images"

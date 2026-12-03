@@ -10,7 +10,7 @@ dest=${FACETIMEHD_FIRMWARE_DIR:-/usr/lib/firmware/facetimehd}
 state=${FACETIMEHD_FETCHER_STATE:-/var/lib/facetimehd-firmware-fetcher}
 fetch_lock=${FACETIMEHD_FETCHER_LOCK:-/run/lock/facetimehd-firmware-fetcher.lock}
 removing=${FACETIMEHD_FETCHER_REMOVING:-/run/facetimehd-firmware-fetcher.removing}
-# Shared with Omarchy's hibernation guard, which marks a hibernating sleep in progress under the lock: loading the driver
+# Shared with SigmaOS's hibernation guard, which marks a hibernating sleep in progress under the lock: loading the driver
 # then would put back the driver that hangs hibernation, so activation waits, and the guard starts this service on wake.
 # Activation stays pending until the camera works; /run, so a boot, which loads the driver fresh, clears it.
 module_run=${FACETIMEHD_MODULE_RUN:-/run/lock}

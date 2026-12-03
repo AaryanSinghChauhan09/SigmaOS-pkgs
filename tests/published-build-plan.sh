@@ -8,12 +8,12 @@ TEST_ROOT=$(mktemp -d)
 trap 'rm -rf "$TEST_ROOT"' EXIT
 mkdir -p "$TEST_ROOT/pkgbuilds"
 cp -r "$BUILD_ROOT/helpers" "$BUILD_ROOT/build" "$TEST_ROOT/"
-unset OMARCHY_RC_PINS OMARCHY_DEFER_RUNTIME_DEPS
+unset SIGMAOS_RC_PINS SIGMAOS_DEFER_RUNTIME_DEPS
 
 fixture() {
   local name=$1 version=$2 release=$3
-  mkdir -p "$TEST_ROOT/pkgbuilds/$name/.omarchy"
-  printf '{"source":"local"}\n' > "$TEST_ROOT/pkgbuilds/$name/.omarchy/package.json"
+  mkdir -p "$TEST_ROOT/pkgbuilds/$name/.sigmaos"
+  printf '{"source":"local"}\n' > "$TEST_ROOT/pkgbuilds/$name/.sigmaos/package.json"
   cat > "$TEST_ROOT/pkgbuilds/$name/PKGBUILD" <<EOF
 pkgname=$name
 pkgver=$version
@@ -21,8 +21,8 @@ pkgrel=$release
 arch=('x86_64' 'aarch64')
 EOF
 }
-fixture omarchy 4.0.3 1
-fixture omarchy-settings 4.0.3 1
+fixture sigmaos 4.0.3 1
+fixture sigmaos-settings 4.0.3 1
 fixture current 1 1
 fixture update 2 1
 fixture rebuild 1 2
@@ -38,17 +38,17 @@ db_entry() {
   mkdir -p "$TEST_ROOT/db/$name-$version"
   printf '%%NAME%%\n%s\n\n%%BASE%%\n%s\n\n%%VERSION%%\n%s\n' "$name" "$name" "$version" > "$TEST_ROOT/db/$name-$version/desc"
 }
-db_entry omarchy 4.0.4rc1-1
-db_entry omarchy-settings 4.0.4rc1-1
+db_entry sigmaos 4.0.4rc1-1
+db_entry sigmaos-settings 4.0.4rc1-1
 for package in current update rebuild; do db_entry "$package" 1-1; done
 printf '%s\n' broken-response new-package other-arch rebuild signature-only update | sort > "$TEST_ROOT/expected"
 
 for arch in x86_64 aarch64; do
-  repo="$TEST_ROOT/pkgs.omarchy.org/edge/$arch"
+  repo="$TEST_ROOT/pkgs.sigmaos.org/edge/$arch"
   mkdir -p "$repo"
-  tar --zstd -cf "$repo/omarchy.db.tar.zst" -C "$TEST_ROOT/db" .
-  touch "$repo/omarchy-4.0.3-1-$arch.pkg.tar.zst"
-  touch "$repo/omarchy-settings-4.0.3-1-any.pkg.tar.xz"
+  tar --zstd -cf "$repo/sigmaos.db.tar.zst" -C "$TEST_ROOT/db" .
+  touch "$repo/sigmaos-4.0.3-1-$arch.pkg.tar.zst"
+  touch "$repo/sigmaos-settings-4.0.3-1-any.pkg.tar.xz"
   touch "$repo/unindexed-1-1-$arch.pkg.tar.zst"
   touch "$repo/stalled-1-1-$arch.pkg.tar.zst"
   touch "$repo/rebuild-1-1-$arch.pkg.tar.zst"
@@ -58,14 +58,14 @@ for arch in x86_64 aarch64; do
   touch "$repo/other-arch-1-1-$other.pkg.tar.zst"
 
 
-  for selection in '' 'omarchy omarchy-settings current update rebuild unindexed signature-only other-arch new-package broken-response stalled'; do
+  for selection in '' 'sigmaos sigmaos-settings current update rebuild unindexed signature-only other-arch new-package broken-response stalled'; do
     ARCH="$arch" MIRROR=edge DRY_RUN=true PACKAGES="$selection" \
       PKGBUILDS_DIR="$TEST_ROOT/pkgbuilds" HELPERS_DIR="$TEST_ROOT/helpers" \
       FINAL_OUTPUT_DIR="$repo" BUILD_PLAN_DIR="$TEST_ROOT/plan" \
       "$TEST_ROOT/build/build.sh" > "$TEST_ROOT/plan.log" 2>&1
     sort "$TEST_ROOT/plan/packages" > "$TEST_ROOT/planned"
     diff -u "$TEST_ROOT/expected" "$TEST_ROOT/planned"
-    grep -q 'omarchy 4.0.3-1 - archive already published' "$TEST_ROOT/plan.log"
+    grep -q 'sigmaos 4.0.3-1 - archive already published' "$TEST_ROOT/plan.log"
   done
   printf 'PASS: %s explicit and unscoped plans skip retained archives, allow new versions and releases\n' "$arch"
 done
@@ -97,7 +97,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 handler = functools.partial(Handler, directory=sys.argv[2])
 http.server.ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), handler).serve_forever()
 PY
-python3 -I "$TEST_ROOT/server.py" "$port" "$TEST_ROOT/pkgs.omarchy.org" >/dev/null 2>&1 &
+python3 -I "$TEST_ROOT/server.py" "$port" "$TEST_ROOT/pkgs.sigmaos.org" >/dev/null 2>&1 &
 server=$!
 trap 'kill "$server" 2>/dev/null; rm -rf "$TEST_ROOT"' EXIT
 for _ in {1..50}; do
@@ -108,13 +108,13 @@ for arch in x86_64 aarch64; do
   mkdir -p "$TEST_ROOT/empty-$arch"
   rm -rf "$TEST_ROOT/plan"
   ARCH="$arch" MIRROR=edge DRY_RUN=true PACKAGES='' \
-    OMARCHY_PUBLISHED_REPO_URL="http://127.0.0.1:$port" \
+    SIGMAOS_PUBLISHED_REPO_URL="http://127.0.0.1:$port" \
     PKGBUILDS_DIR="$TEST_ROOT/pkgbuilds" HELPERS_DIR="$TEST_ROOT/helpers" \
     FINAL_OUTPUT_DIR="$TEST_ROOT/empty-$arch" BUILD_PLAN_DIR="$TEST_ROOT/plan" \
     timeout 60 "$TEST_ROOT/build/build.sh" > "$TEST_ROOT/plan.log" 2>&1
   grep -q "planning against http://127.0.0.1:$port/edge/$arch" "$TEST_ROOT/plan.log"
   sort "$TEST_ROOT/plan/packages" > "$TEST_ROOT/planned"
   diff -u "$TEST_ROOT/expected" "$TEST_ROOT/planned"
-  grep -q 'omarchy 4.0.3-1 - archive already published' "$TEST_ROOT/plan.log"
+  grep -q 'sigmaos 4.0.3-1 - archive already published' "$TEST_ROOT/plan.log"
   printf 'PASS: %s plans against the public channel skip archives it retains\n' "$arch"
 done

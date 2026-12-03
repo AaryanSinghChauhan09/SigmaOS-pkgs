@@ -1,5 +1,5 @@
 #!/bin/bash
-# Every package's .omarchy/package.json passes validate_package_metadata,
+# Every package's .sigmaos/package.json passes validate_package_metadata,
 # a fast-ring package that declares rebuild_on is refused (the fast ring
 # ships one edge build to every channel, so nothing rebuilds it when a
 # dependency moves), and so is the retired channels key. "review" is a
@@ -17,25 +17,25 @@ for pkgdir in "$ROOT"/pkgbuilds/*/; do
 done
 (( ${#invalid[@]} == 0 )) && pass "every package's metadata is valid" || fail "$(printf '%s; ' "${invalid[@]}")"
 
-mkdir -p "$T/fast-rebuild/.omarchy"
-echo '{"source": "local", "release_ring": "fast", "rebuild_on": ["qt6-base"]}' > "$T/fast-rebuild/.omarchy/package.json"
+mkdir -p "$T/fast-rebuild/.sigmaos"
+echo '{"source": "local", "release_ring": "fast", "rebuild_on": ["qt6-base"]}' > "$T/fast-rebuild/.sigmaos/package.json"
 out=$(validate_package_metadata "$T/fast-rebuild" 2>&1) && fail "fast ring with rebuild_on accepted"
 [[ $out == *"cannot be on the fast ring"* ]] && pass "fast ring with rebuild_on is refused" || fail "unexpected message: $out"
 
-mkdir -p "$T/slow-rebuild/.omarchy"
-echo '{"source": "local", "rebuild_on": ["qt6-base"]}' > "$T/slow-rebuild/.omarchy/package.json"
+mkdir -p "$T/slow-rebuild/.sigmaos"
+echo '{"source": "local", "rebuild_on": ["qt6-base"]}' > "$T/slow-rebuild/.sigmaos/package.json"
 validate_package_metadata "$T/slow-rebuild" >/dev/null && pass "rebuild_on off the fast ring is fine" || fail "rebuild_on alone refused"
 
 # The release ring is the only say a package has in where it publishes; a
 # leftover channels list would look like a restriction and enforce nothing.
-mkdir -p "$T/channels/.omarchy"
-echo '{"source": "local", "channels": ["edge"]}' > "$T/channels/.omarchy/package.json"
+mkdir -p "$T/channels/.sigmaos"
+echo '{"source": "local", "channels": ["edge"]}' > "$T/channels/.sigmaos/package.json"
 out=$(validate_package_metadata "$T/channels" 2>&1) && fail "a channels key was accepted"
 [[ $out == *"channels is gone"* ]] && pass "a channels key is refused" || fail "unexpected message: $out"
 
 watch='"upstream": {"watch": {"git_tags": "https://example.com/x.git", "pattern": "v(?P<version>[0-9.]+)"}}'
 review() { # review <name> <json>: validate a package declaring it
-  mkdir -p "$T/$1/.omarchy"; echo "$2" > "$T/$1/.omarchy/package.json"
+  mkdir -p "$T/$1/.sigmaos"; echo "$2" > "$T/$1/.sigmaos/package.json"
   validate_package_metadata "$T/$1" 2>&1
 }
 review reviewed "{\"source\": \"local\", \"review\": true, $watch}" >/dev/null &&

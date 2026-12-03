@@ -46,7 +46,7 @@ jobs:
     timeout-minutes: 60
     env:
       CONTAINER_ENGINE: docker
-      CANDIDATE_IMAGE: omarchy-builder-candidate:${{ matrix.arch }}
+      CANDIDATE_IMAGE: sigmaos-builder-candidate:${{ matrix.arch }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -59,7 +59,7 @@ jobs:
         run: tests/build-isolation.sh
 
   refresh:
-    if: github.repository == 'omacom/omarchy-pkgs' && github.ref == 'refs/heads/master'
+    if: github.repository == 'AaryanSinghChauhan09/sigmaos-pkgs' && github.ref == 'refs/heads/master'
     strategy:
       fail-fast: false
       matrix:
@@ -75,8 +75,8 @@ jobs:
       packages: write
     env:
       CONTAINER_ENGINE: docker
-      REGISTRY_IMAGE: ghcr.io/omacom/omarchy-pkg-builder
-      CANDIDATE_IMAGE: omarchy-builder-candidate:${{ matrix.arch }}
+      REGISTRY_IMAGE: ghcr.io/AaryanSinghChauhan09/sigmaos-pkg-builder
+      CANDIDATE_IMAGE: sigmaos-builder-candidate:${{ matrix.arch }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -106,7 +106,7 @@ jobs:
           anonymous_config=$(mktemp -d "$RUNNER_TEMP/builder-anonymous.XXXXXX")
           if ! DOCKER_CONFIG="$anonymous_config" docker manifest inspect "$version" >/dev/null; then
             rm -rf "$anonymous_config"
-            echo "::error::Make the omacom/omarchy-pkg-builder GHCR package public, then rerun this job. The previous matching image remains selected."
+            echo "::error::Make the AaryanSinghChauhan09/sigmaos-pkg-builder GHCR package public, then rerun this job. The previous matching image remains selected."
             exit 1
           fi
           rm -rf "$anonymous_config"

@@ -23,7 +23,7 @@ name: Promote channel
 #
 # Every run writes its plan to the step summary and keeps the full record as
 # an artifact. A run that publishes appends it to the publish log
-# (https://pkgs.omarchy.org/publish-log.jsonl) with "kind": "promote".
+# (https://pkgs.sigmaos.org/publish-log.jsonl) with "kind": "promote".
 
 on:
   workflow_dispatch:
@@ -91,12 +91,12 @@ jobs:
           RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-          OMARCHY_PUBLISH_PREFIX: ${{ vars.OMARCHY_PUBLISH_PREFIX }}
+          SIGMAOS_PUBLISH_PREFIX: ${{ vars.SIGMAOS_PUBLISH_PREFIX }}
         run: |
           set -euo pipefail
           # repo-add, gpg, bsdtar and vercmp are Arch tools: run in the tested
           # builder image, as the publish job does.
-          builder=ghcr.io/omacom/omarchy-pkg-builder:$(bin/builder-image key --arch x86_64 --mirror edge)
+          builder=ghcr.io/AaryanSinghChauhan09/sigmaos-pkg-builder:$(bin/builder-image key --arch x86_64 --mirror edge)
           # A change to build/ runs before builder-images.yml has published an
           # image under its new key; build that image here instead.
           docker pull --quiet "$builder" || docker buildx build --load -t "$builder" --build-arg MIRROR=edge build
@@ -112,11 +112,11 @@ jobs:
             local arch=$1 record=$2; shift 2
             # shellcheck disable=SC2086 # $PACKAGES is a space-separated list of names
             docker run --rm \
-              -e GPG_PRIVATE_KEY -e GPG_PASSPHRASE -e OMARCHY_PUBLISH_PREFIX \
+              -e GPG_PRIVATE_KEY -e GPG_PASSPHRASE -e SIGMAOS_PUBLISH_PREFIX \
               -e RCLONE_CONFIG_R2_TYPE -e RCLONE_CONFIG_R2_PROVIDER -e RCLONE_CONFIG_R2_ENDPOINT -e RCLONE_CONFIG_R2_NO_CHECK_BUCKET \
               -e RCLONE_CONFIG_R2_ACCESS_KEY_ID -e RCLONE_CONFIG_R2_SECRET_ACCESS_KEY \
               -v "$PWD:/w:ro" -v "$RUNNER_TEMP/promote:/out" -w /w "$builder" \
-              bin/promote-channel --remote R2:omarchy-pkgs --from "$FROM" --to "$TO" --arch "$arch" \
+              bin/promote-channel --remote R2:sigmaos-pkgs --from "$FROM" --to "$TO" --arch "$arch" \
                 --record "/out/$record" "$@" $PACKAGES
           }
           # Plan and check every architecture before either publishes: a
@@ -149,14 +149,14 @@ jobs:
           PACKAGES: ${{ github.event.inputs.packages }}
           OUTCOME: ${{ steps.promote.outcome }}
           ACTOR: ${{ github.triggering_actor }}
-          OMARCHY_PUBLISH_PREFIX: ${{ vars.OMARCHY_PUBLISH_PREFIX }}
+          SIGMAOS_PUBLISH_PREFIX: ${{ vars.SIGMAOS_PUBLISH_PREFIX }}
         run: |
           set -euo pipefail
           touch "$RUNNER_TEMP/promote/record.jsonl"
           # sources: [] stands in for the field publish runs fill, so the
           # publish log's queries read both kinds of line.
           jq -s --arg sha "${{ github.sha }}" --arg run "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
-            --arg prefix "${OMARCHY_PUBLISH_PREFIX:-}" --arg event "${{ github.event_name }}" \
+            --arg prefix "${SIGMAOS_PUBLISH_PREFIX:-}" --arg event "${{ github.event_name }}" \
             --arg from "$FROM" --arg to "$TO" --arg actor "$ACTOR" --arg packages "$PACKAGES" \
             --argjson dry_run "$DRY_RUN" --arg outcome "$OUTCOME" '
             {time: (now|todate), kind: "promote", from: $from, to: $to, actor: $actor,
@@ -228,12 +228,12 @@ jobs:
           RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
         run: |
           curl -fsSL https://downloads.rclone.org/rclone-current-linux-amd64.zip -o rclone.zip && unzip -jq rclone.zip '*/rclone' && chmod +x rclone
-          ./rclone copy R2:omarchy-pkgs/publish-log.jsonl . --s3-no-head 2>/dev/null || : > publish-log.jsonl
+          ./rclone copy R2:sigmaos-pkgs/publish-log.jsonl . --s3-no-head 2>/dev/null || : > publish-log.jsonl
           # The log keeps what moved and how much stayed back; the artifact
           # keeps every package the plan looked at.
           jq -c '.plan as $plan | .plan = [$plan[] | select(.action == "promote")]
             | .held = ([$plan[] | select(.action == "hold")] | group_by(.arch)
                 | map({arch: .[0].arch, count: length, reasons: (group_by(.reason | sub(" \\(.*"; "")) | map({(.[0].reason | sub(" \\(.*"; "")): length}) | add)}))' \
             promote-record.json >> publish-log.jsonl
-          ./rclone copyto publish-log.jsonl R2:omarchy-pkgs/publish-log.jsonl --s3-no-head
+          ./rclone copyto publish-log.jsonl R2:sigmaos-pkgs/publish-log.jsonl --s3-no-head
           echo "log now has $(wc -l < publish-log.jsonl) entries"

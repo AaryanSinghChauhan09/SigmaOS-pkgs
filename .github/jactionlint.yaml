@@ -10,10 +10,10 @@ profile: correctness
 # any other label in runs-on as unknown. Today the workflows name these
 # through expressions, which jactionlint does not evaluate, so this is for
 # the next workflow that names one directly.
-#   omarchy-builder: the DigitalOcean droplet pool that ci/controller.sh runs
+#   sigmaos-builder: the DigitalOcean droplet pool that ci/controller.sh runs
 #   namespace-profile-arm64-linux-apple-12x32: Namespace's Apple-backed
 #     runner for aarch64 kernels (package_runner in helpers/package-metadata.sh)
 self-hosted-runner:
   labels:
-    - omarchy-builder
+    - sigmaos-builder
     - namespace-profile-arm64-linux-apple-12x32

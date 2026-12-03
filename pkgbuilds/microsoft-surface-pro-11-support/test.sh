@@ -49,7 +49,7 @@ source "$package_dir/PKGBUILD"
   fail "the package selects the validated Surface Pro 11 board record"
 [[ " ${options[*]} " == *" !strip "* ]] ||
   fail "the ELF board data is packaged without stripping"
-[[ " ${arch[*]} " == " aarch64 " && " ${groups[*]} " == *" omarchy-platform-qualcomm "* ]] ||
+[[ " ${arch[*]} " == " aarch64 " && " ${groups[*]} " == *" sigmaos-platform-qualcomm "* ]] ||
   fail "the package is tagged Qualcomm-only for aarch64"
 grep -q 'File "/Qualcomm/surface-pro-11/Surface11-HiFi.conf"' "$package_dir/MICROSOFT-Surface-Pro-11.conf" ||
   fail "the card profile points at the shipped HiFi verb"

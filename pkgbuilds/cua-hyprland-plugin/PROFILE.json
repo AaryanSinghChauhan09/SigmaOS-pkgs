@@ -13,7 +13,7 @@
   },
   "kit_version": "1.4.0",
   "package_release": 2,
-  "profile_id": "omarchy-edge-20261111-abi",
+  "profile_id": "sigmaos-edge-20261111-abi",
   "runtime": {
     "basename": "libstdc++.so.6.0.36",
     "packages": {
