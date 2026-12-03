@@ -2,7 +2,7 @@
 # Run each settings package's real _etc_overrides_apply against a scratch root,
 # on Apple Silicon and elsewhere, with cups-browsed installed and not: every
 # override lands on both platforms, and only /etc/os-release differs, staying
-# Arch Linux ARM's symlink on Apple Silicon (omarchy-pkgs#1857).
+# SigmaOS ARM's symlink on Apple Silicon (omarchy-pkgs#1857).
 set -euo pipefail
 
 BUILD_ROOT=$(realpath "${BASH_SOURCE[0]%/*}/..")
@@ -58,7 +58,7 @@ for recipe in omarchy-settings omarchy-settings-dev; do
 
       if [[ $platform == apple ]]; then
         [[ -L $root/etc/os-release && $(readlink "$root/etc/os-release") == "../usr/lib/os-release" ]] ||
-          fail "$case_name: /etc/os-release is not Arch Linux ARM's symlink"
+          fail "$case_name: /etc/os-release is not SigmaOS ARM's symlink"
       else
         [[ ! -L $root/etc/os-release ]] && cmp -s "$root/ov/os-release" "$root/etc/os-release" &&
           [[ $(stat -c %a "$root/etc/os-release") == 644 ]] ||

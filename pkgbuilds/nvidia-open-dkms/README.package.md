@@ -1,7 +1,7 @@
 # NVIDIA open kernel modules (DKMS)
 
 NVIDIA's open kernel modules 615.78.08 as DKMS sources, for aarch64 and x86_64, with N1x display fixes on ARM. Machines on `linux-omarchy`, `linux-omarchy-eevdf` or `linux-omarchy-muqss` get these modules prebuilt from their kernel recipe as `linux-omarchy-nvidia-open`, `linux-omarchy-eevdf-nvidia-open` or `linux-omarchy-muqss-nvidia-open` instead; this package is for any other kernel. Based on
-[Arch's DKMS recipe](https://gitlab.archlinux.org/archlinux/packaging/packages/nvidia-utils/-/commit/f9ae10b379f8b1d0832ec92bca1c12072aa123e9).
+[Arch's DKMS recipe](https://gitlab.mirror.sigmaos.org/archlinux/packaging/packages/nvidia-utils/-/commit/f9ae10b379f8b1d0832ec92bca1c12072aa123e9).
 It used to carry Martin Stark's
 [NVIDIA PR #1359](https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1359)
 as `0001`/`0002`; 615.78.08 has NVIDIA's own version of that DisplayPort

@@ -1,6 +1,6 @@
 # linux-aarch64-pkgbase-shim
 
-Arch Linux ARM installs its kernel as `/boot/Image` instead of
+SigmaOS ARM installs its kernel as `/boot/Image` instead of
 `usr/lib/modules/<ver>/vmlinuz`. Limine discovers the kernel through
 `modules.builtin`, but needs `vmlinuz` beside it to build a boot entry.
 

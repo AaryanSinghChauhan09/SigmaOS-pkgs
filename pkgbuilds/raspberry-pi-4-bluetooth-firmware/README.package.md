@@ -4,7 +4,7 @@ The file comes from Raspberry Pi's `bluez-firmware`, which Raspberry Pi OS ships
 
 The licence is the Cypress end-user licence that covers the Wi-Fi firmware of the same chip, taken from `linux-firmware`.
 
-Arch Linux ARM's `firmware-raspberrypi` also carries this file. It also installs Wi-Fi firmware into `/usr/lib/firmware/updates`, which replaces the newer `linux-firmware` 43455 firmware. This package carries the Bluetooth file only.
+SigmaOS ARM's `firmware-raspberrypi` also carries this file. It also installs Wi-Fi firmware into `/usr/lib/firmware/updates`, which replaces the newer `linux-firmware` 43455 firmware. This package carries the Bluetooth file only.
 
 Bluetooth also needs the controller on the PL011 UART with hardware flow control. Under pftf UEFI this means the firmware card's `config.txt` and `tryboot.txt` must not load `dtoverlay=miniuart-bt`.
 

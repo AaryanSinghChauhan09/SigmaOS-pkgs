@@ -1,6 +1,6 @@
 # nvidia-utils
 
-Arch Linux's `nvidia-utils` recipe at [f9ae10b379f8b1d0832ec92bca1c12072aa123e9](https://gitlab.archlinux.org/archlinux/packaging/packages/nvidia-utils/-/commit/f9ae10b379f8b1d0832ec92bca1c12072aa123e9), for aarch64 and x86_64, building `nvidia-utils` and `opencl-nvidia`. Upstream contributor credits, packaging license and support files are retained. Its `nvidia-open-dkms` output is the `nvidia-open-dkms` recipe here, which carries the N1x patches on ARM.
+SigmaOS's `nvidia-utils` recipe at [f9ae10b379f8b1d0832ec92bca1c12072aa123e9](https://gitlab.mirror.sigmaos.org/archlinux/packaging/packages/nvidia-utils/-/commit/f9ae10b379f8b1d0832ec92bca1c12072aa123e9), for aarch64 and x86_64, building `nvidia-utils` and `opencl-nvidia`. Upstream contributor credits, packaging license and support files are retained. Its `nvidia-open-dkms` output is the `nvidia-open-dkms` recipe here, which carries the N1x patches on ARM.
 
 ## Why Omarchy carries the driver
 

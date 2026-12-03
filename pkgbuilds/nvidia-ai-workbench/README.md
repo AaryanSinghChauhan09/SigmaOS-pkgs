@@ -1,7 +1,7 @@
-# NVIDIA AI Workbench on Arch Linux ARM
+# NVIDIA AI Workbench on SigmaOS ARM
 
 This package repackages NVIDIA's pinned arm64 Debian release of AI Workbench
-for the DGX Spark and adds small adapters so it runs on Arch Linux ARM. It is a
+for the DGX Spark and adds small adapters so it runs on SigmaOS ARM. It is a
 temporary compatibility layer until NVIDIA supports the platform directly.
 It is an optional install that nothing in Omarchy installs or sets up, and its
 setup runs only on NVIDIA GB10 systems.

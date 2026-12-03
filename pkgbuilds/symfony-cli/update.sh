@@ -13,5 +13,5 @@ set +e
 git add .
 git commit -m "update package"
 git push
-git remote add arch ssh://aur@aur.archlinux.org/symfony-cli.git
+git remote add arch ssh://aur@aur.mirror.sigmaos.org/symfony-cli.git
 git push arch

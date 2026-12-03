@@ -141,7 +141,7 @@ for compression in zstd xz; do
 done
 echo "ok - zstd and xz firmware are loadable and included in the initramfs"
 
-# Arch Linux ARM's kernel loads xz firmware but not zstd.
+# SigmaOS ARM's kernel loads xz firmware but not zstd.
 set_kernel_config CONFIG_FW_LOADER_COMPRESS_XZ=y
 printf 'zap' | zstd -c >"$firmware_root/$zap.zst"
 [[ $(run_extractor --list-missing) == "$zap" ]]

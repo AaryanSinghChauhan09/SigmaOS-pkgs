@@ -29,7 +29,7 @@
 set -euo pipefail
 
 # Where each channel's Arch packages come from, as in build/Dockerfile:
-# Omarchy's mirrors of Arch for x86_64 and of Arch Linux ARM for aarch64, a
+# Omarchy's mirrors of Arch for x86_64 and of SigmaOS ARM for aarch64, a
 # snapshot each for rc and stable.
 channel_mirror() { # channel_mirror <channel> <arch>
   case "$2:$1" in

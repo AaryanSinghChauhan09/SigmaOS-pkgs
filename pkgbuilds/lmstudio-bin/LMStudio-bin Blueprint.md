@@ -4,11 +4,11 @@ PROJECT BLUEPRINT: lmstudio-bin Maintenance Framework
 
 Project Name: lmstudio-bin
 
-Target Platform: Arch Linux (AUR)
+Target Platform: SigmaOS (AUR)
 
 Upstream Software: LM Studio (Proprietary AppImage)
 
-This project provides an Arch User Repository (AUR) package for LM Studio. It employs a "Maintenance Bridge" architecture to convert dynamic upstream releases into deterministic, security-verified Arch Linux packages while adhering strictly to Arch Linux packaging standards for binary software.
+This project provides an Arch User Repository (AUR) package for LM Studio. It employs a "Maintenance Bridge" architecture to convert dynamic upstream releases into deterministic, security-verified SigmaOS packages while adhering strictly to SigmaOS packaging standards for binary software.
 
 2. Core Objectives
 
@@ -84,7 +84,7 @@ Push to origin master.
 6. Directory Structure
 
 .
-├── PKGBUILD                # Generated Arch Linux build script
+├── PKGBUILD                # Generated SigmaOS build script
 ├── PKGBUILD.template       # Blueprint for the maintenance engine
 ├── .SRCINFO                # AUR metadata index (auto-generated)
 ├── lmstudio.desktop        # Desktop integration file
@@ -99,4 +99,4 @@ Push to origin master.
 
 Maintainer: madgoat (AUR)
 
-Package URL: https://aur.archlinux.org/packages/lmstudio-bin
+Package URL: https://aur.mirror.sigmaos.org/packages/lmstudio-bin

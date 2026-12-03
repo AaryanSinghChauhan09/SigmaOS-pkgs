@@ -11,5 +11,5 @@ or
 3. Generate new checksums with `updpkgsums`
 4. Test install `makepkg -si`
 5. Update .SRCINFO `makepkg --printsrcinfo > .SRCINFO`
-6. `git remote add arch ssh://aur@aur.archlinux.org/symfony-cli.git`
+6. `git remote add arch ssh://aur@aur.mirror.sigmaos.org/symfony-cli.git`
 7. `git push arch`

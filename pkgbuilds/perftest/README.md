@@ -1,7 +1,7 @@
 # perftest
 
 Upstream linux-rdma/perftest 26.04.17 (SHA256-verified tag archive), host-memory
-build for aarch64. Arch Linux ARM ships `rdma-core` but not `perftest`; this recipe
+build for aarch64. SigmaOS ARM ships `rdma-core` but not `perftest`; this recipe
 fills the gap for RDMA/RoCE validation on systems with ConnectX adapters such as
 the NVIDIA DGX Spark.
 

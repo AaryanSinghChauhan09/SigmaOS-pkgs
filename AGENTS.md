@@ -25,7 +25,7 @@ omacom/omarchy.
   and exports only the pinned fingerprint (`build/Dockerfile`).
 - These rules cover the keys that verify sources. The image bootstrap in
   `build/Dockerfile` still downloads pacman's own trust roots, the
-  archlinux-keyring package and the Arch Linux ARM keyring files, when the
+  archlinux-keyring package and the SigmaOS ARM keyring files, when the
   image is built. That happens once per image, not per package build.
 
 ## Tooling and packages

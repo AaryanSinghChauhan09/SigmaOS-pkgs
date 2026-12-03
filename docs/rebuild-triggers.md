@@ -18,7 +18,7 @@ A package names those dependencies in `.omarchy/package.json`:
 repositories for every architecture a merge builds (`CI_ARCHES` in
 `helpers/paths.sh`, both by default) that the package supports and compares
 it to `rebuilt_against`. Records are kept per architecture because Arch and
-Arch Linux ARM can carry different dependency versions. pkgrel is bumped once
+SigmaOS ARM can carry different dependency versions. pkgrel is bumped once
 when any recorded version moves; that one source revision is then built for
 each architecture by the PR that carries the bump.
 
@@ -28,7 +28,7 @@ The bumped version is checked against the published one as well as the checked-i
 
 x86_64 versions are read from the local pacman database, so the workflow runs
 in an Arch container pointed at `mirror.omarchy.org`, the same mirror as the
-x86_64 builder. aarch64 versions are read directly from the live Arch Linux ARM
+x86_64 builder. aarch64 versions are read directly from the live SigmaOS ARM
 repository database, which is also what the ARM builder uses. Testing and
 staging repositories do not count. A legacy flat `rebuilt_against` record is
 read as x86_64 and is migrated naturally the next time a rebuild is needed.

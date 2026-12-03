@@ -252,7 +252,7 @@ from each channel's own repositories and fails the build when:
   the same bytes whatever we rebuild, so for it only the library check
   applies.
 
-On aarch64 every channel runs the same live Arch Linux ARM repositories, so
+On aarch64 every channel runs the same live SigmaOS ARM repositories, so
 only the rules are checked there.
 
 A package that fails the check comes off the fast ring; nothing else about it

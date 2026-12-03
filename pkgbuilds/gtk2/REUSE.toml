@@ -18,7 +18,7 @@ path = [
     "*.desktop",
     "*.hook",
 ]
-SPDX-FileCopyrightText = "Arch Linux contributors"
+SPDX-FileCopyrightText = "SigmaOS contributors"
 SPDX-License-Identifier = "0BSD"
 
 [[annotations]]
