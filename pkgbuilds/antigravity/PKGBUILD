@@ -1,4 +1,4 @@
-# Maintainer: Ryan Hughes <ryan@omarchy.org>
+# Maintainer: SigmaOS <https://github.com/AaryanSinghChauhan09/SigmaOS-pkgs>
 
 # Antigravity 2.0, Google's standalone agent app. The Antigravity IDE is a
 # separate product. .sigmaos/package.json watches Google's download page and

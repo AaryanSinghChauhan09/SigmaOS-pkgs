@@ -3,7 +3,7 @@
 set -uo pipefail
 
 readonly SELF=linux-aarch64-pkgbase-shim
-readonly ROOT=${OMARCHY_KERNEL_SHIM_ROOT:-}
+readonly ROOT=${SIGMAOS_KERNEL_SHIM_ROOT:-${OMARCHY_KERNEL_SHIM_ROOT:-}}
 readonly IMAGE=$ROOT/boot/Image
 readonly LIMINE_INSTALL_SCRIPT=$ROOT/usr/share/libalpm/scripts/limine-mkinitcpio-install
 

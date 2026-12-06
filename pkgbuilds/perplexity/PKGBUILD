@@ -1,4 +1,4 @@
-# Maintainer: Spencer Bull <spencer@omarchy.org>
+# Maintainer: SigmaOS <https://github.com/AaryanSinghChauhan09/SigmaOS-pkgs>
 
 # Omarchy tracks Perplexity's own Debian repository, the feed the app updates
 # itself from. .sigmaos/upstream.sh rewrites the version and checksums below

@@ -1,4 +1,4 @@
-# Maintainer: Ryan Hughes <ryan@omarchy.org>
+# Maintainer: SigmaOS <https://github.com/AaryanSinghChauhan09/SigmaOS-pkgs>
 # The main-branch build of omasnap. Pinned by the upstream watch in
 # .sigmaos/package.json (bin/sync-upstream): every main tip becomes a commit
 # pin here, versioned <last tag>.r<commits since>.g<sha> so it sorts above the

@@ -1,4 +1,4 @@
-# Maintainer: Ryan Hughes <ryan@omarchy.org>
+# Maintainer: SigmaOS <https://github.com/AaryanSinghChauhan09/SigmaOS-pkgs>
 pkgname=sigmaos-nvim
 pkgver=2026.9.21
 pkgrel=5

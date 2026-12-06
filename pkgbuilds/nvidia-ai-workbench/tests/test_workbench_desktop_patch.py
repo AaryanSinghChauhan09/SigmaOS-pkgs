@@ -26,7 +26,7 @@ class DesktopPatch(unittest.TestCase):
         head = json.loads(data[16:16+length]); payload = data[8+size:]
         item = head['files']['dist']['files']['main']['files']['main.js']
         changed = payload[:item['size']]
-        self.assertEqual(changed.count(b'OMARCHY_NVWB_MANAGED'), 2)
+        self.assertEqual(changed.count(b'SIGMAOS_NVWB_MANAGED'), 2)
         self.assertEqual(item['integrity']['hash'], hashlib.sha256(changed).hexdigest())
         other = head['files']['other']
         self.assertEqual(payload[int(other['offset']):], trailing)

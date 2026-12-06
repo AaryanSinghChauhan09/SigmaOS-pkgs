@@ -8,12 +8,12 @@ import sys
 
 
 def patch_main(data):
-    guard = b'if(process.env.OMARCHY_NVWB_MANAGED==="1")return Promise.resolve({success:!0});'
+    guard = b'if(process.env.SIGMAOS_NVWB_MANAGED==="1")return Promise.resolve({success:!0});'
     replacements = {
         b'function pi(e){return hi.apply(this,arguments)}':
         b'function pi(e){' + guard + b'return hi.apply(this,arguments)}',
         b'ci="0750",li=function(){var e=':
-        b'ci="0750",li=function(){if(process.env.OMARCHY_NVWB_MANAGED==="1")return function(){return Promise.resolve({success:!0})};var e=',
+        b'ci="0750",li=function(){if(process.env.SIGMAOS_NVWB_MANAGED==="1")return function(){return Promise.resolve({success:!0})};var e=',
     }
     for old, new in replacements.items():
         if data.count(old) != 1:

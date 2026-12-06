@@ -1,4 +1,4 @@
-# Maintainer: Ryan Hughes <ryan@omarchy.org>
+# Maintainer: SigmaOS <https://github.com/AaryanSinghChauhan09/SigmaOS-pkgs>
 # Release versioning convention (do not "fix" this; enforced by bin/sigmaos-pkgs release):
 #  - Pre-releases use the ATTACHED form pkgver=X.Y.ZrcN — NO separator. pacman's
 #    vercmp orders 4.0.0rc1 < 4.0.0rc2 < 4.0.0, but 4.0.0.rc1 and 4.0.0_rc1

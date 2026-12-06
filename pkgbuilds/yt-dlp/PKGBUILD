@@ -1,4 +1,4 @@
-# Maintainer: Omarchy
+# Maintainer: SigmaOS <https://github.com/AaryanSinghChauhan09/SigmaOS-pkgs>
 # The official zipapp, run by the system python3. It bundles yt-dlp-ejs (the
 # YouTube challenge solver) and installs no Python modules, so it can follow
 # upstream on the fast ring, the same file on both architectures.

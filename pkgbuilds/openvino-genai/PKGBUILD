@@ -1,4 +1,4 @@
-# Maintainer: Spencer Bull <spencer@omarchy.org>
+# Maintainer: SigmaOS <https://github.com/AaryanSinghChauhan09/SigmaOS-pkgs>
 
 pkgname=openvino-genai
 pkgver=2026.4.1.0

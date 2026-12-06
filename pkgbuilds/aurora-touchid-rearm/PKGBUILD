@@ -1,4 +1,4 @@
-# Maintainer: Marcelo Alcantara <marcelo@omarchy.org>
+# Maintainer: SigmaOS <https://github.com/AaryanSinghChauhan09/SigmaOS-pkgs>
 # Touch ID re-arm for the aurora kernel's Secure Enclave driver. From 7.3,
 # five failed matches lock Touch ID, the lock survives a restart, and only
 # SEP_BIO_REARM after a verified password ends it. After sudo or polkit

@@ -11,7 +11,7 @@
 #                     files earlier runs did not find.
 #   --install         Installed system or the installer's chroot: take each
 #                     file from the stage (--stage-dir, default
-#                     /var/lib/omarchy/firmware-stage), else from a Windows
+#                     /var/lib/sigmaos/firmware-stage), else from a Windows
 #                     partition still on an internal disk, write them under
 #                     /usr/lib/firmware/updates, record a manifest, add the
 #                     zap shader to the initramfs, and rebuild the boot image
@@ -61,10 +61,12 @@ PROVIDED_DIR=${QCOM_FW_PROVIDED_DIR:-/usr/share/qcom-firmware-extract/provided.d
 ROOT=${QCOM_FW_ROOT:-}
 # The effective user ID the root checks see (tests only).
 CHECKED_EUID=${QCOM_FW_TEST_EUID:-$EUID}
-STATE_DIR="$ROOT/var/lib/omarchy/qcom-firmware"
+STATE_DIR="$ROOT/var/lib/sigmaos/qcom-firmware"
+LEGACY_STATE_DIR="$ROOT/var/lib/omarchy/qcom-firmware"
 MANIFEST="$STATE_DIR/manifest"
 INITCPIO_CONF="$ROOT/etc/mkinitcpio.conf.d/qcom-firmware.conf"
-DEFAULT_STAGE_DIR="$ROOT/var/lib/omarchy/firmware-stage"
+DEFAULT_STAGE_DIR="$ROOT/var/lib/sigmaos/firmware-stage"
+LEGACY_STAGE_DIR="$ROOT/var/lib/sigmaos/firmware-stage"
 DRIVERSTORE_PATH="Windows/System32/DriverStore/FileRepository"
 
 mode=install
@@ -760,6 +762,14 @@ fi
 # ---------------------------------------------------------------------------
 # 4. Install: from the stage, else from a Windows partition still on disk
 # ---------------------------------------------------------------------------
+
+# One-time migration from the Omarchy state locations, before the stage is read.
+if [[ -d $LEGACY_STATE_DIR && ! -e $STATE_DIR ]]; then
+  mv "$LEGACY_STATE_DIR" "$STATE_DIR" 2>/dev/null || cp -a "$LEGACY_STATE_DIR" "$STATE_DIR"
+fi
+if [[ -z $stage_dir && -z $driverstore && -d $LEGACY_STAGE_DIR && ! -e $DEFAULT_STAGE_DIR ]]; then
+  mv "$LEGACY_STAGE_DIR" "$DEFAULT_STAGE_DIR" 2>/dev/null || true
+fi
 
 [[ -n $stage_dir ]] || stage_dir=$DEFAULT_STAGE_DIR
 if [[ -n $driverstore ]]; then

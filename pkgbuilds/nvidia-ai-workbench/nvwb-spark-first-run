@@ -21,7 +21,7 @@ echo "Setup registers NVIDIA's container runtime with Docker. If Docker is"
 echo "running without it, Docker restarts and running containers stop."
 echo
 echo "Setup also permits starting and stopping only your Workbench service"
-echo "without another password prompt. App updates are managed by Omarchy."
+echo "without another password prompt. App updates are managed by SigmaOS."
 echo
 if ! gum confirm "Set up Workbench for this account?"; then
   exit 0

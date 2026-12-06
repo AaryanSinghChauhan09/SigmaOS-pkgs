@@ -9,7 +9,7 @@ post_upgrade() {
     # /usr/lib/node_modules/openclaw, and which of those a machine is leaving
     # cannot be told from the version alone, since the upstream sync moves it.
     # A root pacman hook has no session bus to move a user's OpenClaw, so
-    # Omarchy's migration does, and this says what happens either way.
+    # SigmaOS's migration does, and this says what happens either way.
     printf "%s\n" \
         "==> OpenClaw runs from ~/.openclaw and updates itself: openclaw update" \
         "==> This package only sets the release new installs start from;" \

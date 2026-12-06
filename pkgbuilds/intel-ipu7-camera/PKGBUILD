@@ -1,4 +1,4 @@
-# Maintainer: Omarchy <packages@omarchy.org>
+# Maintainer: SigmaOS <https://github.com/AaryanSinghChauhan09/SigmaOS-pkgs>
 
 pkgname=intel-ipu7-camera
 pkgver=1.0.6

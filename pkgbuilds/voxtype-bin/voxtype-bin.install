@@ -290,8 +290,8 @@ post_install() {
     echo "    Optional: Switch to an ONNX engine (Parakeet, SenseVoice, etc.):"
     echo "       voxtype setup onnx --enable"
     echo ""
-    echo "    The Voxtype Settings panel links itself into Omarchy when the"
-    echo "    daemon starts, or link it now with: voxtype setup omarchy"
+    echo "    The Voxtype Settings panel links itself into SigmaOS when the"
+    echo "    daemon starts, or link it now with: voxtype setup sigmaos"
     echo ""
 }
 
@@ -333,7 +333,7 @@ post_upgrade() {
     echo "    What's new since 1.1.1:"
     echo "      * The Voxtype Settings panel ships with the package. It links"
     echo "        itself when the daemon next starts, or link it now with:"
-    echo "          voxtype setup omarchy"
+    echo "          voxtype setup sigmaos"
     echo "      * Every binary runs GGUF models through transcribe.cpp. The"
     echo "        Vulkan and ONNX binaries ship a Vulkan-capable worker that"
     echo "        falls back to the CPU when no GPU is available."

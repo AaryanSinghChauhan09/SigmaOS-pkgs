@@ -1,4 +1,4 @@
-# Maintainer: The Omarchy Authors
+# Maintainer: SigmaOS <https://github.com/AaryanSinghChauhan09/SigmaOS-pkgs>
 # Adopted from the Arch Linux linux package.
 
 pkgbase=linux-sigmaos
@@ -10,8 +10,8 @@ pkgrel=4
 # nvidia-utils, lib32-nvidia-utils and nvidia-open-dkms.
 _nvidiaver=615.78.08
 _nvidia=NVIDIA-kernel-module-source-$_nvidiaver
-pkgdesc='Omarchy Linux (BORE CPU scheduler, ADIOS I/O scheduler)'
-url='https://omarchy.org'
+pkgdesc='SigmaOS Linux (BORE CPU scheduler, ADIOS I/O scheduler)'
+url='https://github.com/AaryanSinghChauhan09/SigmaOS-kernel'
 arch=(
   x86_64
 )

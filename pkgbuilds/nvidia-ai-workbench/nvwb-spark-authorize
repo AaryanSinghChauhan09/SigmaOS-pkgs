@@ -10,7 +10,7 @@ import sys
 import tempfile
 
 # The GB10 superchip's GPU (DGX Spark and other GB10 systems), as
-# omarchy-hw-platform identifies the platform.
+# sigmaos-hw-platform identifies the platform.
 GB10_GPU = ('0x10de', '0x2e12')
 PCI_DEVICES = Path('/sys/bus/pci/devices')
 

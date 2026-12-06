@@ -56,7 +56,7 @@ def load_verifier(path, source):
 
 
 def measure(verify):
-    # Omarchy builds its own Hyprland and Arch moves the ABI packages when it likes, so what the module
+    # SigmaOS builds its own Hyprland and Arch moves the ABI packages when it likes, so what the module
     # compiles against is read here, never taken from the kit.
     def version(name):
         return verify.run("pacman", "-Q", name).split()[1]
@@ -82,7 +82,7 @@ def derive(payload, profile_data, verify, measured, release):
     require(profile == expected, "profile changes more than its ID, release and runtime scope")
     require(set(measured) == {"hyprland", "packages"}, "measurement is incomplete")
     hyprland, packages = measured["hyprland"], measured["packages"]
-    # A rebuild of the Hyprland release the kit was qualified on is Omarchy's to follow; another release is Cua's.
+    # A rebuild of the Hyprland release the kit was qualified on is SigmaOS's to follow; another release is Cua's.
     require(set(hyprland) == {"package_version", "sha256", "headers_sha256"} and
             hyprland["package_version"].rpartition("-")[0] == upstream["hyprland"]["header_version"],
             "installed Hyprland is not a build of the release this kit supports")

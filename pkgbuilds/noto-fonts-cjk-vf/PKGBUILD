@@ -1,4 +1,4 @@
-# Maintainer: Omarchy
+# Maintainer: SigmaOS <https://github.com/AaryanSinghChauhan09/SigmaOS-pkgs>
 # Noto's Chinese, Japanese and Korean fonts as upstream's variable builds:
 # one file per family with every weight in it, 116 MB installed where Arch's
 # noto-fonts-cjk, with a file per weight, is 299 MB. The same families under
