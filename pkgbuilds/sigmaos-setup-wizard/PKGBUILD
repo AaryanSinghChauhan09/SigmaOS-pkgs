@@ -12,7 +12,7 @@ makedepends=('cargo' 'git' 'rust')
 
 # Source: the pinned release commit; set SIGMAOS_FIRST_BOOT_SRC=/path/to/checkout
 # to build from a local source tree instead.
-_commit=494c3cf
+_commit=c871c4c
 if [[ -n "${SIGMAOS_FIRST_BOOT_SRC:-}" ]]; then
   source=()
   sha256sums=()
