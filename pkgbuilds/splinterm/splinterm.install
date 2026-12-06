@@ -10,5 +10,5 @@ post_upgrade() {
 
 post_remove() {
   echo 'User-owned Splinterm configuration and runtime state were preserved.'
-  echo 'If enabled, ~/.local/bin/omarchy-launch-screensaver is now a dangling link; remove it.'
+  echo 'If enabled, ~/.local/bin/sigmaos-launch-screensaver is now a dangling link; remove it.'
 }

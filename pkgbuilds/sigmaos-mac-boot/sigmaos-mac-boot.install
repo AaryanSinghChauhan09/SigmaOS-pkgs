@@ -1,6 +1,6 @@
 _sigmaos_mac_boot_asahi_pacsave_notice() {
   local pacsave shipped
-  # Installs upgrading from omarchy-mac-boot may carry the old drop-in name.
+  # Installs upgrading from sigmaos-mac-boot may carry the old drop-in name.
   for pacsave in /etc/mkinitcpio.conf.d/90-sigmaos-asahi.conf.pacsave \
                  /etc/mkinitcpio.conf.d/90-omarchy-asahi.conf.pacsave; do
     shipped=/etc/mkinitcpio.conf.d/90-sigmaos-mac.conf
@@ -18,7 +18,7 @@ EOF
 
 _sigmaos_mac_boot_migrate_legacy_first_boot() {
   local legacy successor
-  for legacy in /var/lib/omarchy/first-boot/pending /var/lib/omarchy/mac-first-boot/pending \
+  for legacy in /var/lib/sigmaos/first-boot/pending /var/lib/sigmaos/mac-first-boot/pending \
                 /var/lib/sigmaos/first-boot/pending; do
     successor=/var/lib/sigmaos/mac-first-boot/pending
     [[ -e $legacy ]] || continue

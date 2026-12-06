@@ -1,7 +1,7 @@
 post_install() {
     printf "%s\n" \
         "==> This is the release a self-updating OpenClaw starts from." \
-        "==> Set it up under ~/.openclaw: omarchy-install-openclaw-cli --now"
+        "==> Set it up under ~/.openclaw: sigmaos-install-openclaw-cli --now"
 }
 
 post_upgrade() {
@@ -13,5 +13,5 @@ post_upgrade() {
     printf "%s\n" \
         "==> OpenClaw runs from ~/.openclaw and updates itself: openclaw update" \
         "==> This package only sets the release new installs start from;" \
-        "    omarchy update moves an OpenClaw still running from /usr there."
+        "    sigmaos update moves an OpenClaw still running from /usr there."
 }

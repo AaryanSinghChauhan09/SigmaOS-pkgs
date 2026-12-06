@@ -14,7 +14,7 @@ What it installs:
 What the pacman install hook does:
 
 - picks a desktop user and writes `/etc/dell-xps-touchpad-haptics.env`
-- creates `~/.config/omarchy/dell-haptic.conf` if needed
+- creates `~/.config/sigmaos/dell-haptic.conf` if needed
 - enables the service and restarts it when a running systemd manager is available
 
 Usage:

@@ -26,11 +26,11 @@ build() {
     [[ ! -e $policy ]] || add_file "$policy"
   done
   add_file /usr/lib/modprobe.d/aurora-firmware-order.conf
-  add_file /usr/lib/omarchy/initcpio/aurora-peripheral-firmware.sh
+  add_file /usr/lib/sigmaos/initcpio/aurora-peripheral-firmware.sh
   add_file /usr/lib/systemd/system/aurora-peripheral-firmware.service
   add_symlink /usr/lib/systemd/system/sysinit.target.wants/aurora-peripheral-firmware.service ../aurora-peripheral-firmware.service
   add_symlink /usr/lib/systemd/system/initrd-root-device.target.wants/aurora-peripheral-firmware.service ../aurora-peripheral-firmware.service
-  add_file /usr/lib/omarchy/initcpio/aurora-vendor-order-cryptsetup.conf \
+  add_file /usr/lib/sigmaos/initcpio/aurora-vendor-order-cryptsetup.conf \
     /usr/lib/systemd/system/systemd-cryptsetup@.service.d/aurora-vendor-order.conf
 }
 help() {
