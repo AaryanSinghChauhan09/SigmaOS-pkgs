@@ -1,23 +1,23 @@
 # Maintainer: Scott Jones <scottajones@gmail.com>
-# Ported from omarchy-mac/omarchy-pkgs-aarch64 pkgbuilds/omarchy-mac at 02ed7b250f7edcf7c5f748acaf7b21ef0a764e9d.
+# Ported from sigmaos-mac/sigmaos-pkgs-aarch64 pkgbuilds/sigmaos-mac at 02ed7b250f7edcf7c5f748acaf7b21ef0a764e9d.
 
-pkgname=omarchy-mac
-# pkgver matches omarchy-mac/version at _commit. Bump pkgrel to re-pin or
+pkgname=sigmaos-mac
+# pkgver matches sigmaos-mac/version at _commit. Bump pkgrel to re-pin or
 # rebuild the same add-on version; reset it to 1 when pkgver increases.
 pkgver=0.2.7
 pkgrel=2
 pkgdesc='Apple Silicon configuration and support services for Omarchy'
 arch=('aarch64')
-groups=('omarchy-platform-apple-silicon')
-# Owns /usr/share/omarchy-platform: one platform package per machine. Nothing
-# may depend on omarchy-platform; the provide exists only for the conflict.
-provides=('omarchy-platform')
-conflicts=('omarchy-platform')
+groups=('sigmaos-platform-apple-silicon')
+# Owns /usr/share/sigmaos-platform: one platform package per machine. Nothing
+# may depend on sigmaos-platform; the provide exists only for the conflict.
+provides=('sigmaos-platform')
+conflicts=('sigmaos-platform')
 url='https://github.com/omacom/omarchy-mac-pkgs'
 license=('MIT')
 makedepends=('git' 'findutils')
 checkdepends=('diffutils' 'python' 'systemd')
-# An exact omarchy-mac-pkgs main commit, never a branch.
+# An exact sigmaos-mac-pkgs main commit, never a branch.
 _commit=35dc7edf692a632728f85e904aada5af2d1fe5d4
 source=("omarchy-mac-pkgs::git+https://github.com/omacom/omarchy-mac-pkgs.git#commit=${_commit}")
 sha256sums=('5bf090d9cf709d66b23fb3b200543bd8e56371c99da3f46ab98e76d120180b11')
@@ -25,9 +25,9 @@ sha256sums=('5bf090d9cf709d66b23fb3b200543bd8e56371c99da3f46ab98e76d120180b11')
 prepare() {
   # Tests and staging must not be able to read the other package's tree.
   rm -rf "$srcdir/addon"
-  cp -a "$srcdir/omarchy-mac-pkgs/omarchy-mac" "$srcdir/addon"
+  cp -a "$srcdir/sigmaos-mac-pkgs/sigmaos-mac" "$srcdir/addon"
   [[ $(<"$srcdir/addon/version") == "$pkgver" ]]
-  [[ $(git -C "$srcdir/omarchy-mac-pkgs" rev-parse HEAD) == "$_commit" ]]
+  [[ $(git -C "$srcdir/sigmaos-mac-pkgs" rev-parse HEAD) == "$_commit" ]]
 }
 
 check() {
@@ -48,8 +48,8 @@ package() {
   # aurora_dri.so opens. Stock mesa and vulkan-asahi have none, and a Mac left
   # on them boots to a black screen. Naming them swaps the stock packages
   # through their conflicts, on Macs only; nothing replaces mesa, so other
-  # aarch64 machines on [omarchy] keep theirs.
-  depends=('omarchy' 'bash' 'coreutils' 'diffutils' 'grep' 'sed' 'gawk' 'systemd' 'pciutils' 'kmod'
+  # aarch64 machines on [sigmaos] keep theirs.
+  depends=('sigmaos' 'bash' 'coreutils' 'diffutils' 'grep' 'sed' 'gawk' 'systemd' 'pciutils' 'kmod'
            'mkinitcpio' 'networkmanager' 'iwd' 'python' 'pipewire' 'pipewire-pulse' 'libpulse' 'wireplumber'
            'asahi-audio' 'speakersafetyd' 'alsa-ucm-conf-asahi' 'rtkit' 'pipewire-alsa'
            'mesa-aurora>=1:26.3.0_devel.20261120.232519.fb3b11e121c'
@@ -59,5 +59,5 @@ package() {
   "$srcdir/addon/install" "$pkgdir"
   install -Dm644 "$srcdir/addon/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
   install -Dm644 "$srcdir/addon/ORIGINS.md" "$pkgdir/usr/share/doc/$pkgname/ORIGINS.md"
-  printf '%s\n' "$_commit" >"$pkgdir/usr/share/omarchy-mac/source-revision"
+  printf '%s\n' "$_commit" >"$pkgdir/usr/share/sigmaos-mac/source-revision"
 }

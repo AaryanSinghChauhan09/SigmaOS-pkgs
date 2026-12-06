@@ -1,7 +1,7 @@
 # Maintainer: David Heinemeier Hansson <david@hey.com>
 
 # Omarchy tracks OpenAI's own Debian repository rather than the AUR, which lags
-# behind releases that ship several times a week. .omarchy/upstream.sh rewrites
+# behind releases that ship several times a week. .sigmaos/upstream.sh rewrites
 # the version and checksums below from that repository's package index.
 
 pkgname=openai-codex-desktop

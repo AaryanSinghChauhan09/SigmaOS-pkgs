@@ -1,8 +1,8 @@
 # Maintainer: David Heinemeier Hansson <david@hey.com>
-pkgname='omarchy-themes-intros'
+pkgname='sigmaos-themes-intros'
 pkgver=2026.11.22
 pkgrel=1
-pkgdesc='Background intro videos for the Omarchy themes'
+pkgdesc='Background intro videos for the SigmaOS themes'
 arch=('any')
 url='https://github.com/omacom/omarchy-themes-intros'
 license=('MIT')
@@ -10,11 +10,11 @@ source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=('0a5c9ea06952415442cd2131aa1150c7bce1b81243f3ba0618ef3478c3eb1ab3')
 
 package() {
-  cd "$srcdir/$pkgname-$pkgver"
+  cd "$srcdir/omarchy-themes-intros-$pkgver"
 
   local intro theme
   for intro in */*.mp4; do
     theme=${intro%%/*}
-    install -Dm644 "$intro" "$pkgdir/usr/share/omarchy/themes/$theme/backgrounds/intros/${intro#*/}"
+    install -Dm644 "$intro" "$pkgdir/usr/share/sigmaos/themes/$theme/backgrounds/intros/${intro#*/}"
   done
 }

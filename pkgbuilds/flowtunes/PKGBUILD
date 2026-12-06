@@ -20,7 +20,7 @@ depends=(
   'qt6-wayland'
 )
 optdepends=(
-  'omarchy-local-ai: runs the music model Flowtunes plays with'
+  'sigmaos-local-ai: runs the music model Flowtunes plays with'
 )
 makedepends=(
   'cmake'

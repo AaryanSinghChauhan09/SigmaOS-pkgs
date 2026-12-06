@@ -27,7 +27,7 @@ class WatchTest(unittest.TestCase):
         self.addCleanup(self.work.cleanup)
         self.root = Path(self.work.name)
         self.package = self.root / "package"
-        (self.package / ".omarchy").mkdir(parents=True)
+        (self.package / ".sigmaos").mkdir(parents=True)
         self.fetch = w.Fetcher(self.root / "cache")
         self.write_watch({"github": "owner/tool", "pattern": r"v(?P<version>[0-9.]+)"})
         self.recipe = self.package / "PKGBUILD"
@@ -43,7 +43,7 @@ package() { touch SHOULD-NOT-RUN; }
 """)
 
     def write_watch(self, watch):
-        (self.package / ".omarchy/package.json").write_text(json.dumps({"source": "local", "upstream": {"watch": watch}}))
+        (self.package / ".sigmaos/package.json").write_text(json.dumps({"source": "local", "upstream": {"watch": watch}}))
 
     def release(self, version="2.0", **values):
         return {"pkgver": version, "values": {"version": version, "tag": "v" + version, **values}, "revision": "", "published_at": "2026-01-01T00:00:00Z"}
@@ -108,7 +108,7 @@ package() { touch SHOULD-NOT-RUN; }
                 fetch.assert_not_called()
 
     def test_manual_hold_prevents_release_discovery(self):
-        path = self.package / '.omarchy/package.json'
+        path = self.package / '.sigmaos/package.json'
         metadata = json.loads(path.read_text())
         metadata['sync'] = False
         path.write_text(json.dumps(metadata))
@@ -313,8 +313,8 @@ b2sums=('old' 'local-b2')
             shutil.copytree(ROOT / directory, self.root / directory)
         for name in ['dev', 'settings-dev']:
             package = self.root / 'pkgbuilds' / name
-            (package / '.omarchy').mkdir(parents=True)
-            (package / '.omarchy/package.json').write_text(json.dumps({
+            (package / '.sigmaos').mkdir(parents=True)
+            (package / '.sigmaos/package.json').write_text(json.dumps({
                 'source': 'local', 'auto_merge': True, 'upstream': {'watch': {
                     'git_branch': 'https://example.test/tool.git', 'branch': 'main',
                     'tag_pattern': r'v(?P<version>[0-9.]+)',
@@ -379,7 +379,7 @@ os.execv(os.environ['REAL_GIT'], ['git', *args])
 
     def test_different_lanes_cannot_split_a_branch_pair(self):
         packages, tip, sync = self.branch_sync_fixture()
-        metadata = packages / 'settings-dev/.omarchy/package.json'
+        metadata = packages / 'settings-dev/.sigmaos/package.json'
         metadata.write_text(metadata.read_text().replace('"auto_merge": true', '"auto_merge": false'))
         before = {p: p.read_bytes() for p in packages.glob('*/PKGBUILD')}
         result = sync('--lane', 'auto-merge', 'dev')
@@ -437,7 +437,7 @@ os.execv(os.environ['REAL_GIT'], ['git', *args])
             ('nvidia-580xx-utils', '<a href="580.159.04/">580.159.04/</a> <a href="590.1/">590.1/</a>', '580.159.04'),
         ]
         for name, feed, expected in cases:
-            watch = json.loads((ROOT / 'pkgbuilds' / name / '.omarchy/package.json').read_text())['upstream']['watch']
+            watch = json.loads((ROOT / 'pkgbuilds' / name / '.sigmaos/package.json').read_text())['upstream']['watch']
             with self.subTest(package=name), patch.object(self.fetch, 'text', return_value=feed):
                 self.assertEqual(w.select_release(w.discover(watch, self.fetch))['pkgver'], expected)
         with patch.object(self.fetch, 'json', return_value={'release': {'version': '2.0', 'commit': 'a' * 40}}):
@@ -453,7 +453,7 @@ os.execv(os.environ['REAL_GIT'], ['git', *args])
         archive = self.root / 'vendor.zip'
         with zipfile.ZipFile(archive, 'w') as z:
             z.writestr('driver/yt6801-1.0.34.tar.gz', 'not executed or extracted')
-        watch = json.loads((ROOT / 'pkgbuilds/yt6801-dkms/.omarchy/package.json').read_text())['upstream']['watch']
+        watch = json.loads((ROOT / 'pkgbuilds/yt6801-dkms/.sigmaos/package.json').read_text())['upstream']['watch']
         with patch.object(self.fetch, 'file', return_value=archive):
             self.assertEqual(w.discover(watch, self.fetch)[0]['pkgver'], '1.0.34')
 
@@ -596,7 +596,7 @@ sha256sums_aarch64=('old-runtime')
             w.archive_member(deb, "usr/lib/app/version")
 
     def test_slack_reads_its_electron_version_from_its_deb(self):
-        watch = json.loads((ROOT / "pkgbuilds/slack-desktop/.omarchy/package.json").read_text())["upstream"]["watch"]
+        watch = json.loads((ROOT / "pkgbuilds/slack-desktop/.sigmaos/package.json").read_text())["upstream"]["watch"]
         w.validate(watch)
         spec = watch["source_variables"]["_electronver"]
         deb = self.build_deb("slack", {"usr/lib/slack/version": "45.1.0"})
@@ -629,7 +629,7 @@ sha256sums_aarch64=('old-runtime')
         for name in ['bad', 'good', 'held']:
             pkg = self.root / 'pkgbuilds' / name
             shutil.copytree(self.package, pkg)
-            (pkg / '.omarchy/package.json').write_text(json.dumps({'source': 'local', 'sync': name != 'held', 'upstream': {'watch': {
+            (pkg / '.sigmaos/package.json').write_text(json.dumps({'source': 'local', 'sync': name != 'held', 'upstream': {'watch': {
                 'regex': 'https://example.test/feed', 'pattern': '(?P<version>[0-9.]+)'}}}))
             path = pkg / 'PKGBUILD'
             path.write_text(path.read_text().replace('example.test/tool-', f'example.test/{name}-'))
@@ -680,7 +680,7 @@ os.execv(os.environ['REAL_GIT'], ['git', *args])
         result = subprocess.run(command, env=env, text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         package = self.root / 'pkgbuilds/local-name'
-        metadata_file = package / '.omarchy/package.json'
+        metadata_file = package / '.sigmaos/package.json'
         metadata = json.loads(metadata_file.read_text())
         self.assertEqual(metadata['source'], 'local')
         self.assertEqual(metadata['origin']['aur'], 'upstream-name')
@@ -718,7 +718,7 @@ class T3CodeHookTest(unittest.TestCase):
 
     def run_hook(self):
         return subprocess.run(
-            ['bash', str(ROOT / 'pkgbuilds/t3code-bin/.omarchy/upstream.sh')],
+            ['bash', str(ROOT / 'pkgbuilds/t3code-bin/.sigmaos/upstream.sh')],
             cwd=self.root, env=self.env, text=True, capture_output=True,
         )
 

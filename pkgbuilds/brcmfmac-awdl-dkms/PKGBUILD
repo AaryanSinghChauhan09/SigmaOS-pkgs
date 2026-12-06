@@ -148,14 +148,14 @@ package() {
   install -Dm644 "${srcdir}/omdrop-awdl-${pkgver}/userspace/awdl_debug.py" "${lib}/awdl_debug.py"
   install -Dm644 "${srcdir}/omdrop-awdl-${pkgver}/userspace/awdl_plist.py" "${lib}/awdl_plist.py"
 
-  install -Dm644 "${srcdir}/omdrop-awdl-${pkgver}/packaging/org.omarchy.omdrop.policy" \
-    "${pkgdir}/usr/share/polkit-1/actions/org.omarchy.omdrop.policy"
+  install -Dm644 "${srcdir}/omdrop-awdl-${pkgver}/packaging/org.sigmaos.omdrop.policy" \
+    "${pkgdir}/usr/share/polkit-1/actions/org.sigmaos.omdrop.policy"
   install -Dm644 "${srcdir}/omdrop-awdl-${pkgver}/packaging/awdl0.service" \
     "${pkgdir}/usr/lib/systemd/system/awdl0.service"
   install -Dm644 "${srcdir}/omdrop-awdl-${pkgver}/packaging/awdl-warmup.service" \
     "${pkgdir}/usr/lib/systemd/system/awdl-warmup.service"
   # Not enabled by the package: the warm-up turns AWDL on at boot, so it is
-  # the user's choice (`systemctl enable awdl-warmup.service`), as omarchy-pkgs
+  # the user's choice (`systemctl enable awdl-warmup.service`), as sigmaos-pkgs
   # asked.
   # Ends any window and removes awdl0 before suspend or hibernate (#67).
   install -Dm755 "${srcdir}/omdrop-awdl-${pkgver}/packaging/omdrop-awdl-sleep" \

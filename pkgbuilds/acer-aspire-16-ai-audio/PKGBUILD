@@ -13,7 +13,7 @@ pkgrel=1
 pkgdesc='Speaker and microphone topology for the Acer Aspire 16 AI (A16-11M)'
 arch=('aarch64')
 # Qualcomm-only: the pacman platform guard keeps it off other hardware.
-groups=('omarchy-platform-qualcomm')
+groups=('sigmaos-platform-qualcomm')
 url="https://github.com/omacom/omarchy-pkgs"
 license=('BSD-3-Clause')
 # Unversioned here: the build installs these from the published repository.

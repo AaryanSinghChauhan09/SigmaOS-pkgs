@@ -10,7 +10,7 @@
 # running; they are installed under the names the device tree and ath12k
 # request, compressed with xz.
 #
-# Not in omarchy-platform-qualcomm: board.bin is ath12k's fallback for any
+# Not in sigmaos-platform-qualcomm: board.bin is ath12k's fallback for any
 # QCC2072 without a board-2.bin entry, so Omarchy installs this package only on
 # the UX3607OA.
 

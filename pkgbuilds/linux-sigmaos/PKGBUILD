@@ -1,7 +1,7 @@
 # Maintainer: The Omarchy Authors
 # Adopted from the Arch Linux linux package.
 
-pkgbase=linux-omarchy
+pkgbase=linux-sigmaos
 pkgver=7.2.15
 pkgrel=4
 # NVIDIA's open kernel modules ship prebuilt as $pkgbase-nvidia-open, built in
@@ -1116,7 +1116,7 @@ sha256sums=('d0f6b1d7324c937ccaeb5c4ca7084bfcf71db2edb3e2d3a31f0ad83a681809ab'
             'SKIP'
             '17b4f3d195a5ab1fad9aa1f195c9d3a4ad03aceda18bb9fb68a8bd33d7a000f6')
 
-export KBUILD_BUILD_HOST=omarchy
+export KBUILD_BUILD_HOST=sigmaos
 export KBUILD_BUILD_USER=$pkgbase
 export KBUILD_BUILD_TIMESTAMP="$(date -Ru${SOURCE_DATE_EPOCH:+d @$SOURCE_DATE_EPOCH})"
 

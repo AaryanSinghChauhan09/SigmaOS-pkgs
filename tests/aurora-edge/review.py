@@ -334,7 +334,7 @@ class QualificationTests(unittest.TestCase):
 
 class FirmwareTests(unittest.TestCase):
     def test_legacy_initrd_warns_and_keeps_late_admission_without_adding_early_files(self):
-        hook = ROOT / 'pkgbuilds/omarchy-aurora-firmware/aurora-vendor-order.install'
+        hook = ROOT / 'pkgbuilds/sigmaos-aurora-firmware/aurora-vendor-order.install'
         functions = 'add_binary() { echo ADDED; }; add_module() { echo ADDED; }; add_file() { echo ADDED; }; add_symlink() { echo ADDED; }; '
         for hooks, expected in [('base udev', 0), ('base systemd', 0)]:
             result = shell(functions + 'source "$1"; read -ra HOOKS <<<"$2"; build', hook, hooks)
@@ -346,7 +346,7 @@ class FirmwareTests(unittest.TestCase):
                 self.assertIn('ADDED', result.stdout)
 
     def test_hint_in_event_subscription_gap_is_reconciled_and_dead_watcher_fails(self):
-        script = ROOT / 'pkgbuilds/omarchy-aurora-firmware/aurora-regdom-fallback'
+        script = ROOT / 'pkgbuilds/sigmaos-aurora-firmware/aurora-regdom-fallback'
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             iw = root / 'iw'
@@ -362,7 +362,7 @@ class FirmwareTests(unittest.TestCase):
             self.assertEqual((root / 'country').read_text().strip(), '00')
 
     def test_busy_unrelated_events_cannot_starve_country_readback(self):
-        script = ROOT / 'pkgbuilds/omarchy-aurora-firmware/aurora-regdom-fallback'
+        script = ROOT / 'pkgbuilds/sigmaos-aurora-firmware/aurora-regdom-fallback'
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / 'country').write_text('00')
@@ -401,7 +401,7 @@ esac
             self.assertEqual((root / 'country').read_text().strip(), '00')
 
     def test_external_hints_are_rate_limited_and_world_does_not_loop(self):
-        path = ROOT / 'pkgbuilds/omarchy-aurora-firmware/aurora-regdom-fallback'
+        path = ROOT / 'pkgbuilds/sigmaos-aurora-firmware/aurora-regdom-fallback'
         # Source only the function/state; no live iw process or regulatory change.
         setup = path.read_text().split('\n# An initramfs')[0]
         code = setup + '''
@@ -426,7 +426,7 @@ current=00; fall_back
 
 
     def test_a_policy_extracted_into_vendor_firmware_keeps_its_country(self):
-        path = ROOT / 'pkgbuilds/omarchy-aurora-firmware/aurora-regdom-fallback'
+        path = ROOT / 'pkgbuilds/sigmaos-aurora-firmware/aurora-regdom-fallback'
         # vendorfw puts per-machine files under vendor/, which the kernel's
         # firmware loader searches first; a US policy there must keep US.
         setup = path.read_text().split('\n# An initramfs')[0]

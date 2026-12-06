@@ -38,7 +38,7 @@ sha512sums=('ef9270163c9d0765d2b1a316607f7235a5594d457b8d6f951a16850459a793ae6f8
 prepare() {
 	extracted_source_dir=("$_reponame"-v"$pkgver"-patched."$_patchrel"-*/)
 
-	# linux-omarchy renames battery_hook_(un)register to the acpi_ prefix
+	# linux-sigmaos renames battery_hook_(un)register to the acpi_ prefix
 	# (0803-acpi-battery-hook-api-acpi-prefix.patch); stock kernels do not.
 	patch -Np1 -d "$extracted_source_dir" -i "$srcdir"/acpi-battery-hook-rename.patch
 }

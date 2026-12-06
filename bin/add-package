@@ -28,14 +28,14 @@ Options:
   --fast                     Put package in the fast release ring
   --release-ring <ring>      Release ring (currently: fast)
   --scaffold                 For local packages, create a starter PKGBUILD
-  --force                    Overwrite existing .omarchy/package.json
+  --force                    Overwrite existing .sigmaos/package.json
   -h, --help                 Show this help message
 
 Examples:
   $0 yay --source aur
   $0 spotify --source aur --fast
   $0 signal-desktop --source aur --no-sync
-  $0 omarchy-zsh --local --scaffold
+  $0 sigmaos-zsh --local --scaffold
 EOF
 }
 
@@ -113,8 +113,8 @@ case "$RELEASE_RING" in
 esac
 
 PACKAGE_DIR="$PKGBUILDS_DIR/$PACKAGE"
-OMARCHY_DIR="$PACKAGE_DIR/.omarchy"
-METADATA_FILE="$OMARCHY_DIR/package.json"
+SIGMAOS_DIR="$PACKAGE_DIR/.sigmaos"
+METADATA_FILE="$SIGMAOS_DIR/package.json"
 
 if [[ "$SOURCE" == aur && -f "$PACKAGE_DIR/PKGBUILD" ]]; then
   print_error "Refusing to replace the maintained recipe for $PACKAGE"
@@ -132,7 +132,7 @@ print_info "Package: $PACKAGE"
 print_info "Source: $SOURCE"
 [[ -n "$RELEASE_RING" ]] && print_info "Release ring: $RELEASE_RING"
 
-mkdir -p "$OMARCHY_DIR"
+mkdir -p "$SIGMAOS_DIR"
 
 jq_args=(--arg source "$SOURCE")
 jq_filter='{source: $source}'

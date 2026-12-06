@@ -25,7 +25,7 @@ const run = (id, path, overrides = {}) => ({
 
 function fixture(initial = [run(1, TESTS, { created_at: earlier }), run(2, BUILD)], options = {}) {
   const state = { pr: clone(pr), runs: clone(initial), approved: [], reads: 0, tick: 0, transitions: [] };
-  const repo = { owner: 'omacom', repo: 'omarchy-pkgs' };
+  const repo = { owner: 'omacom', repo: 'sigmaos-pkgs' };
   const github = {
     rest: {
       pulls: { get: async args => {
@@ -199,7 +199,7 @@ test('reopening a labeled PR waits for its new tests, even if old tests passed a
   const { state, invoke } = fixture([
     run(1, TESTS, { created_at: earlier, conclusion: 'success' }), run(2, BUILD),
   ], { onSleep(state) { if (state.tick === 2) state.runs.push(run(3, TESTS)); } });
-  await invoke({ context: { repo: { owner: 'omacom', repo: 'omarchy-pkgs' },
+  await invoke({ context: { repo: { owner: 'omacom', repo: 'sigmaos-pkgs' },
     payload: { action: 'reopened', pull_request: clone(pr) } } });
   assert.deepEqual(state.approved, [2, 3]);
 });
@@ -327,15 +327,15 @@ for (const [name, overrides] of [
 test('only same-repository sync branches queue behind an in-flight build', () => {
   const expression = workflow.match(/^  cancel-in-progress: \$\{\{(.*)\}\}$/m)[1];
   const cancels = (repo, ref) => new Function('github', 'startsWith', `return (${expression})`)(
-    { repository: 'omacom/omarchy-pkgs', head_ref: ref,
+    { repository: 'omacom/sigmaos-pkgs', head_ref: ref,
       event: { pull_request: { head: { repo: { full_name: repo } } } } },
     (text, prefix) => text.startsWith(prefix));
-  assert.equal(cancels('omacom/omarchy-pkgs', 'auto/sync-upstream'), false);
-  assert.equal(cancels('omacom/omarchy-pkgs', 'auto/sync-upstream-ttfx'), false);
-  assert.equal(cancels('omacom/omarchy-pkgs', 'auto/sync-rebuilds'), false);
-  assert.equal(cancels('omacom/omarchy-pkgs', 'auto/track-branches-omarchy-dev-omarchy-settings-dev'), false);
-  assert.equal(cancels('omacom/omarchy-pkgs', 'ttfx/fix'), true);
-  assert.equal(cancels('someone/omarchy-pkgs', 'auto/sync-upstream'), true);
+  assert.equal(cancels('omacom/sigmaos-pkgs', 'auto/sync-upstream'), false);
+  assert.equal(cancels('omacom/sigmaos-pkgs', 'auto/sync-upstream-ttfx'), false);
+  assert.equal(cancels('omacom/sigmaos-pkgs', 'auto/sync-rebuilds'), false);
+  assert.equal(cancels('omacom/sigmaos-pkgs', 'auto/track-branches-omarchy-dev-sigmaos-settings-dev'), false);
+  assert.equal(cancels('omacom/sigmaos-pkgs', 'ttfx/fix'), true);
+  assert.equal(cancels('someone/sigmaos-pkgs', 'auto/sync-upstream'), true);
   assert.equal(cancels(undefined, ''), true); // workflow_dispatch
 });
 
@@ -404,26 +404,26 @@ test('package PRs split per package and keep branch siblings together', () => {
     git('init', '-q');
     const write = (name, watch, extra = {}) => {
       const pkg = join(dir, 'pkgbuilds', name);
-      mkdirSync(join(pkg, '.omarchy'), { recursive: true });
+      mkdirSync(join(pkg, '.sigmaos'), { recursive: true });
       writeFileSync(join(pkg, 'PKGBUILD'), `pkgname=${name}\npkgver=1\npkgrel=1\n`);
-      writeFileSync(join(pkg, '.omarchy/package.json'), JSON.stringify({ ...extra, upstream: { watch } }));
+      writeFileSync(join(pkg, '.sigmaos/package.json'), JSON.stringify({ ...extra, upstream: { watch } }));
     };
-    const branch = { git_branch: 'https://github.com/omacom/omarchy.git', branch: 'quattro' };
+    const branch = { git_branch: 'https://github.com/AaryanSinghChauhan09/SigmaOS-userland.git', branch: 'quattro' };
     write('omarchy-dev', branch);
-    write('omarchy-settings-dev', branch);
+    write('sigmaos-settings-dev', branch);
     write('omasnap-git', { git_branch: 'https://github.com/omacom/omasnap.git', branch: 'main' });
     write('zed', { github: 'zed-industries/zed' });
     write('speakersafetyd', { git_tags: 'https://github.com/AsahiLinux/speakersafetyd.git' }, { review: true });
     write('untouched', { github: 'x/y' });
     git('add', '.');
     git('commit', '-qm', 'base');
-    for (const name of ['omarchy-dev', 'omarchy-settings-dev', 'omasnap-git', 'zed', 'speakersafetyd']) {
+    for (const name of ['omarchy-dev', 'sigmaos-settings-dev', 'omasnap-git', 'zed', 'speakersafetyd']) {
       writeFileSync(join(dir, 'pkgbuilds', name, 'PKGBUILD'), `pkgname=${name}\npkgver=2\npkgrel=1\n`);
     }
     const patch = join(dir, 'pins.patch');
     const groups = JSON.parse(execFileSync(groupsScript, ['auto/track-branches', patch], { cwd: dir, encoding: 'utf8' }));
     assert.deepEqual(groups, [
-      { branch: 'auto/track-branches-omarchy-dev-omarchy-settings-dev', packages: 'omarchy-dev omarchy-settings-dev' },
+      { branch: 'auto/track-branches-omarchy-dev-sigmaos-settings-dev', packages: 'omarchy-dev sigmaos-settings-dev' },
       { branch: 'auto/track-branches-omasnap-git', packages: 'omasnap-git' },
       { branch: 'auto/track-branches-speakersafetyd', packages: 'speakersafetyd', review: true },
       { branch: 'auto/track-branches-zed', packages: 'zed' },
@@ -469,7 +469,7 @@ esac
 `, { mode: 0o755 });
   const run = () => spawnSync(holdScript, ['auto/sync-upstream-speakersafetyd', 'speakersafetyd'], {
     cwd: work, encoding: 'utf8',
-    env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, GITHUB_REPOSITORY: 'omacom/omarchy-pkgs' },
+    env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, GITHUB_REPOSITORY: 'omacom/sigmaos-pkgs' },
   });
   const calls = () => { try { return readFileSync(join(dir, 'calls'), 'utf8').trim().split('\n'); } catch { return []; } };
   return { run, calls, cleanup: () => rmSync(dir, { recursive: true, force: true }) };
@@ -481,7 +481,7 @@ test('a newer update re-drafts a ready, armed reviewed PR and checks both before
   try {
     const result = f.run();
     assert.equal(result.status, 0, result.stdout + result.stderr);
-    assert.deepEqual(mutations(f.calls()), ['pr merge --disable-auto 41 -R omacom/omarchy-pkgs', 'pr ready --undo 41 -R omacom/omarchy-pkgs']);
+    assert.deepEqual(mutations(f.calls()), ['pr merge --disable-auto 41 -R omacom/sigmaos-pkgs', 'pr ready --undo 41 -R omacom/sigmaos-pkgs']);
     assert.match(f.calls().at(-1), /^pr view 41 /, 'the state is read back after the change');
     assert.match(result.stdout, /#41 is back to a draft with auto-merge off/);
   } finally { f.cleanup(); }
@@ -518,13 +518,13 @@ test('a draft without auto-merge needs no change but is still checked', () => {
 });
 
 const { decide } = require('../.github/scripts/auto-merge-pr.cjs');
-const repository = 'omacom/omarchy-pkgs';
+const repository = 'omacom/sigmaos-pkgs';
 const mergeable = (overrides = {}) => ({
   state: 'open', draft: false, labels: [],
   head: { ref: 'superwhisper-bin', repo: { full_name: repository } }, ...overrides,
 });
 const packageFiles = [{ filename: 'pkgbuilds/superwhisper-bin/PKGBUILD' },
-  { filename: 'pkgbuilds/superwhisper-bin/.omarchy/package.json' }];
+  { filename: 'pkgbuilds/superwhisper-bin/.sigmaos/package.json' }];
 
 test('auto-merge follows the build gate: trusted authors, or build-approved for unknown ones', () => {
   for (const vouchStatus of ['collaborator', 'vouched', 'bot']) {
@@ -609,7 +609,7 @@ test('auto-merge skips drafts and closed PRs, and arms every bot lane', () => {
   assert.equal(check(mergeable({ draft: true })), false);
   assert.equal(check(mergeable({ state: 'closed' })), false);
   // The bot lanes already enable their own auto-merge; agreeing is harmless.
-  for (const ref of ['auto/sync-upstream-zed', 'auto/sync-rebuilds-walker', 'auto/track-branches-omarchy-dev-omarchy-settings-dev']) {
+  for (const ref of ['auto/sync-upstream-zed', 'auto/sync-rebuilds-walker', 'auto/track-branches-omarchy-dev-sigmaos-settings-dev']) {
     assert.equal(check(mergeable({ head: { ref, repo: { full_name: repository } } })), true, ref);
   }
 });

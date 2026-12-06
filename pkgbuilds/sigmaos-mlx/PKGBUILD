@@ -1,16 +1,16 @@
 # Maintainer: Joshua Warren <816217+joshuaswarren@users.noreply.github.com>
 
-pkgbase=omarchy-mlx
-pkgname=(omarchy-mlx omarchy-mlx-vulkan)
+pkgbase=sigmaos-mlx
+pkgname=(sigmaos-mlx sigmaos-mlx-vulkan)
 pkgver=0.7.40
 pkgrel=3
 arch=('aarch64')
 url='https://github.com/joshuaswarren/omarchy-mlx'
 # The two packages publish together, so the tested wheel and the Vulkan driver
 # it was qualified on can never skew.
-_wheel=mlx_omarchy-0.32.4.dev202611101859+7ec53476-cp314-cp314-linux_aarch64.whl
-_vendor=omarchy-mlx-vendor-wheels-v$pkgver-cp314-aarch64.tar
-# The Honeykrisp Vulkan driver: joshuaswarren/mesa-1 w7b/hk-lineage-hoist-bf16 (honeykrisp-omarchy-v3 plus the G14X tracked CDM barrier, bf16 cooperative matrices, the G13 compute load hoist and the SPIR-V image availability fix).
+_wheel=mlx_sigmaos-0.32.4.dev202611101859+7ec53476-cp314-cp314-linux_aarch64.whl
+_vendor=sigmaos-mlx-vendor-wheels-v$pkgver-cp314-aarch64.tar
+# The Honeykrisp Vulkan driver: joshuaswarren/mesa-1 w7b/hk-lineage-hoist-bf16 (honeykrisp-sigmaos-v3 plus the G14X tracked CDM barrier, bf16 cooperative matrices, the G13 compute load hoist and the SPIR-V image availability fix).
 _mesa_commit=439dc032d70ab9ec7e3b40afd4efd920f75c56f1
 # The driver reports this in driverInfo as "git-<sha>"; the runtime compares it.
 _mesa_sha=${_mesa_commit:0:10}
@@ -22,11 +22,11 @@ makedepends=('clang' 'elfutils' 'expat' 'glslang' 'libclc' 'libdrm' 'llvm' 'meso
 # in a fresh makepkg container, so they must come from pkgbase-level checkdepends.
 checkdepends=('openblas' 'lapack' 'blas' 'vulkan-icd-loader')
 # !strip: makepkg strips after package(), and it rewrites the wheel's pinned ANE files
-# (libane-strict.so 71456 -> 67728 B, mlx-omarchy-ane-worker 161744 -> 134552 B), so the
+# (libane-strict.so 71456 -> 67728 B, mlx-sigmaos-ane-worker 161744 -> 134552 B), so the
 # installed bytes stop matching parakeet-runtime-pin.json. check() and package() run before
 # the strip and cannot see it.
 options=('!debug' '!lto' '!strip')
-source=("omarchy-mlx-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
+source=("sigmaos-mlx-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
         "$_wheel::$url/releases/download/v$pkgver/${_wheel//+/%2B}"
         "$_vendor::$url/releases/download/v$pkgver/$_vendor"
         "mesa-$_mesa_commit.tar.gz::https://github.com/joshuaswarren/mesa-1/archive/$_mesa_commit.tar.gz")
@@ -72,8 +72,8 @@ build() {
   DESTDIR="$srcdir/mesa-stage" meson install -C build-mesa
 
   # The system venv and launchers, built offline from the hash-locked wheels.
-  cd "omarchy-mlx-$pkgver"
-  MLX_OMARCHY_CONV_RING=0 bash install.sh --system \
+  cd "sigmaos-mlx-$pkgver"
+  MLX_SIGMAOS_CONV_RING=0 bash install.sh --system \
     --dest-root "$srcdir/stage" \
     --vendor "$srcdir/vendor" \
     --lock "$srcdir/vendor/requirements-lock.txt"
@@ -83,35 +83,35 @@ build() {
 
 check() {
   grep -aq "(git-$_mesa_sha)" "$srcdir/mesa-stage/usr/lib/libvulkan_asahi.so"
-  "$srcdir/stage/usr/lib/omarchy-mlx/venv/bin/python" \
-    -c 'import mlx.core, mlx_omarchy_paths, mlx_omarchy_serve'
+  "$srcdir/stage/usr/lib/sigmaos-mlx/venv/bin/python" \
+    -c 'import mlx.core, mlx_sigmaos_paths, mlx_sigmaos_serve'
   [[ -z $(LC_ALL=C find "$srcdir/stage" -name '*[! -~]*') ]]
   # Refuse a stage whose ANE bytes disagree with the wheel's runtime pin.
-  python3 "$srcdir/omarchy-mlx-$pkgver/scripts/verify_runtime_assets.py" \
-    "$srcdir/stage/usr/lib/omarchy-mlx/venv/lib/python3.14/site-packages/mlx/share/mlx-omarchy/parakeet-1"
+  python3 "$srcdir/sigmaos-mlx-$pkgver/scripts/verify_runtime_assets.py" \
+    "$srcdir/stage/usr/lib/sigmaos-mlx/venv/lib/python3.14/site-packages/mlx/share/mlx-sigmaos/parakeet-1"
 }
 
-package_omarchy-mlx() {
+package_sigmaos-mlx() {
   pkgdesc='MLX for Apple Silicon Macs: GPU inference through Vulkan, with ANE support'
-  install=omarchy-mlx.install
+  install=sigmaos-mlx.install
   license=('MIT')
-  groups=('omarchy-platform-apple-silicon')
-  depends=("omarchy-mlx-vulkan=$pkgver-$pkgrel" 'python>=3.14' 'python<3.15'
+  groups=('sigmaos-platform-apple-silicon')
+  depends=("sigmaos-mlx-vulkan=$pkgver-$pkgrel" 'python>=3.14' 'python<3.15'
            'blas' 'gcc-libs' 'glibc' 'lapack' 'openblas' 'patch' 'vulkan-icd-loader')
-  optdepends=('omarchy-ane-abi: Apple Neural Engine execution on qualified chips (omarchy-ane-dkms)')
+  optdepends=('sigmaos-ane-abi: Apple Neural Engine execution on qualified chips (sigmaos-ane-dkms)')
   cp -a "$srcdir/stage/usr" "$pkgdir/usr"
 }
 
-package_omarchy-mlx-vulkan() {
-  pkgdesc='Honeykrisp Vulkan driver for omarchy-mlx only (private ICD, not used by other programs)'
+package_sigmaos-mlx-vulkan() {
+  pkgdesc='Honeykrisp Vulkan driver for sigmaos-mlx only (private ICD, not used by other programs)'
   license=('MIT AND BSD-3-Clause AND SGI-B-2.0')
-  groups=('omarchy-platform-apple-silicon')
+  groups=('sigmaos-platform-apple-silicon')
   depends=('expat' 'gcc-libs' 'glibc' 'libdrm' 'libelf' 'llvm-libs' 'spirv-tools' 'zstd')
-  conflicts=('mesa-honeykrisp-omarchy')
+  conflicts=('mesa-honeykrisp-sigmaos')
 
-  local dir=/usr/lib/omarchy-mlx/vulkan
+  local dir=/usr/lib/sigmaos-mlx/vulkan
   install -Dm755 "$srcdir/mesa-stage/usr/lib/libvulkan_asahi.so" "$pkgdir$dir/libvulkan_asahi.so"
-  # The ICD manifest stays out of the loader's search path; only omarchy-mlx
+  # The ICD manifest stays out of the loader's search path; only sigmaos-mlx
   # names it. library_path is absolute.
   python - "$srcdir/mesa-stage/usr/share/vulkan/icd.d/asahi_icd.aarch64.json" \
     "$pkgdir$dir/honeykrisp_icd.aarch64.json" "$dir/libvulkan_asahi.so" <<'PY'

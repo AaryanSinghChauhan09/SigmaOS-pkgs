@@ -11,7 +11,7 @@ url='https://github.com/antheas/spark_hwmon'
 license=('GPL-2.0-only')
 depends=('dkms')
 makedepends=('git')
-checkdepends=('fakeroot' 'linux-omarchy-headers')
+checkdepends=('fakeroot' 'linux-sigmaos-headers')
 source=("git+$url.git#commit=$_commit"
         'dkms.conf'
         '0001-read-only-power-limits-and-bounded-offsets.patch'

@@ -1,11 +1,11 @@
 # Recipe from asahi-alarm/PKGBUILDs FEX-Emu 2604-1. Package names are lower case
-# here; the old name is provided, so omarchy-steam-fex and steam still resolve.
+# here; the old name is provided, so sigmaos-steam-fex and steam still resolve.
 pkgname=fex-emu
 pkgver=2604
 pkgrel=2
 pkgdesc='Fast x86 emulation frontend'
 arch=('aarch64')
-groups=('omarchy-platform-apple-silicon')
+groups=('sigmaos-platform-apple-silicon')
 url='https://github.com/FEX-Emu/FEX'
 license=('MIT')
 provides=("FEX-Emu=$pkgver")

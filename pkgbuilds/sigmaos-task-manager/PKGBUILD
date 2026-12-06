@@ -1,6 +1,6 @@
 # Canonical recipe. scripts/package-source.sh fills the release source checksum.
 # Maintainer: Tom Ballard (tcballard)
-pkgname=omarchy-task-manager
+pkgname=sigmaos-task-manager
 pkgver=0.1.1
 pkgrel=1
 url='https://github.com/tcballard/omarchy-task-manager'
@@ -25,7 +25,7 @@ check() {
   cargo test --locked
   ctest --test-dir "$srcdir/build" --output-on-failure
   desktop-file-validate packaging/io.github.tcballard.TaskManager.desktop
-  python tests/protocol.py "$srcdir/build/omarchy-task-manager-core"
+  python tests/protocol.py "$srcdir/build/sigmaos-task-manager-core"
 }
 
 package() {

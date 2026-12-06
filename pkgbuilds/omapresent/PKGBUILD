@@ -54,7 +54,7 @@ _srcdir="$pkgname-$pkgver"
 #
 # Local validation path: point OMAPRESENT_SRC at a checkout and makepkg builds
 # that tree instead, downloading nothing. This is the same convention Omarchy's
-# own packages use (see omarchy-dev's OMARCHY_SRC), so
+# own packages use (see sigmaos-dev's SIGMAOS_SRC), so
 #
 #   OMAPRESENT_SRC="$PWD" makepkg -f --cleanbuild -C -p pkgbuild/PKGBUILD
 #
@@ -118,8 +118,8 @@ package() {
   install -m644 -t "$pkgdir/usr/share/$pkgname/skill/reference" \
     skill/reference/*.md
 
-  # Backend installs this through `omarchy hook install theme-set`, which puts
-  # the user copy in ~/.config/omarchy/hooks/theme-set.d/ with mode 755.
+  # Backend installs this through `sigmaos hook install theme-set`, which puts
+  # the user copy in ~/.config/sigmaos/hooks/theme-set.d/ with mode 755.
   install -Dm755 pkgbuild/omapresent-theme-refresh \
     "$pkgdir/usr/share/$pkgname/hooks/omapresent-theme-refresh"
 

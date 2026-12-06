@@ -38,7 +38,7 @@ _runtime_optdepends=(
 options=('!debug' '!strip')
 
 # Omarchy's sync-upstream follows the GitHub release named in
-# .omarchy/package.json and rewrites pkgver and both checksum arrays.
+# .sigmaos/package.json and rewrites pkgver and both checksum arrays.
 _release="https://github.com/ferdousbhai/ghost/releases/download/v${pkgver}"
 # One runtime archive for every architecture: Bun-target JavaScript, no
 # native modules (verified on aarch64, ghost#52).

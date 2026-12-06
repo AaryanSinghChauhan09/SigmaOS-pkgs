@@ -1,7 +1,7 @@
 # Maintainer: Jankees van Woezik <mail@jankeesvw.com>
 
-pkgname=omarchy-meeting-recorder-bin
-_name=omarchy-meeting-recorder
+pkgname=sigmaos-meeting-recorder-bin
+_name=sigmaos-meeting-recorder
 pkgver=1.8.0
 pkgrel=1
 pkgdesc="Meeting Recorder for Omarchy: record the mic and the computer audio, transcribed on your own machine with speakers, chapters and a player"
@@ -23,7 +23,7 @@ package() {
   install -Dm755 "$_name" "$pkgdir/usr/bin/$_name"
   install -Dm644 "data/$_name.desktop" "$pkgdir/usr/share/applications/$_name.desktop"
   install -Dm644 "data/$_name.xml" "$pkgdir/usr/share/mime/packages/$_name.xml"
-  # The bar widget, to link into ~/.config/omarchy/plugins (see the install message).
+  # The bar widget, to link into ~/.config/sigmaos/plugins (see the install message).
   install -Dm644 plugin/manifest.json "$pkgdir/usr/share/$_name/plugin/manifest.json"
   install -Dm644 plugin/Widget.qml "$pkgdir/usr/share/$_name/plugin/Widget.qml"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"

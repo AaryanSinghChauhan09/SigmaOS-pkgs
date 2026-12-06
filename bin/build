@@ -16,23 +16,23 @@ DRY_RUN=false
 # Knobs for builds driven from CI or resumed by hand. Each defaults to the
 # historical behaviour, so an unadorned `bin/build` is unchanged.
 #
-#   OMARCHY_KEEP_BUILD_WORKSPACE=1  keep build-output/$MIRROR/$ARCH instead of
+#   SIGMAOS_KEEP_BUILD_WORKSPACE=1  keep build-output/$MIRROR/$ARCH instead of
 #                                   wiping it, so packages built by an earlier
 #                                   job (or a previous, interrupted run) seed
 #                                   the build database and resolve as
 #                                   dependencies of what builds now.
-#   OMARCHY_SKIP_BUILDER_IMAGE=1    use the omarchy-pkg-builder image already
+#   SIGMAOS_SKIP_BUILDER_IMAGE=1    use the omarchy-pkg-builder image already
 #                                   present instead of building it; a workflow
 #                                   that builds the image once with an external
 #                                   BuildKit cache can then fan out over many
 #                                   package jobs without each one rebuilding it.
-#   OMARCHY_DEFER_RUNTIME_DEPS=true build the omarchy/omarchy-settings pair
+#   SIGMAOS_DEFER_RUNTIME_DEPS=true build the sigmaos/sigmaos-settings pair
 #                                   with --nodeps (see build/build.sh); only
 #                                   for a pipeline that verifies the install
 #                                   transaction afterwards.
-KEEP_BUILD_WORKSPACE=${OMARCHY_KEEP_BUILD_WORKSPACE:-0}
-SKIP_BUILDER_IMAGE=${OMARCHY_SKIP_BUILDER_IMAGE:-0}
-DEFER_RUNTIME_DEPS=${OMARCHY_DEFER_RUNTIME_DEPS:-false}
+KEEP_BUILD_WORKSPACE=${SIGMAOS_KEEP_BUILD_WORKSPACE:-0}
+SKIP_BUILDER_IMAGE=${SIGMAOS_SKIP_BUILDER_IMAGE:-0}
+DEFER_RUNTIME_DEPS=${SIGMAOS_DEFER_RUNTIME_DEPS:-false}
 
 # Parse command line arguments
 while [[ $# -gt 0 ]]; do
@@ -74,7 +74,7 @@ while [[ $# -gt 0 ]]; do
     echo "  --dry-run           Show what would build without running makepkg"
     echo "  -h, --help           Show this help message"
     echo ""
-    echo "This script builds packages from pkgbuilds/ based on .omarchy/package.json:"
+    echo "This script builds packages from pkgbuilds/ based on .sigmaos/package.json:"
     echo "  --mirror edge:   builds packages not marked skip_build=true"
     echo "  --mirror stable: builds fast-ring packages not marked skip_build=true"
     echo "  --package:       explicitly builds selected packages, even with skip_build=true"
@@ -89,11 +89,11 @@ while [[ $# -gt 0 ]]; do
     echo "  $0 --package yay walker cursor-bin"
     echo ""
     echo "Environment (for CI and resumed builds; defaults keep today's behaviour):"
-    echo "  OMARCHY_KEEP_BUILD_WORKSPACE=1   keep build-output and reuse packages already there"
-    echo "  OMARCHY_SKIP_BUILDER_IMAGE=1     use the existing builder image instead of building it"
-    echo "  OMARCHY_DEFER_RUNTIME_DEPS=true  build the omarchy pair with --nodeps (transaction verified later)"
-    echo "  OMARCHY_PUBLISHED_REPO_URL=<url> channel to plan and resolve against when no local tree exists"
-    echo "                                   (default https://pkgs.omarchy.org; empty disables the fallback)"
+    echo "  SIGMAOS_KEEP_BUILD_WORKSPACE=1   keep build-output and reuse packages already there"
+    echo "  SIGMAOS_SKIP_BUILDER_IMAGE=1     use the existing builder image instead of building it"
+    echo "  SIGMAOS_DEFER_RUNTIME_DEPS=true  build the sigmaos pair with --nodeps (transaction verified later)"
+    echo "  SIGMAOS_PUBLISHED_REPO_URL=<url> channel to plan and resolve against when no local tree exists"
+    echo "                                   (default https://pkgs.sigmaos.org; empty disables the fallback)"
     echo ""
     exit 0
     ;;
@@ -107,11 +107,11 @@ done
 require_valid_arch "$ARCH"
 
 if [[ $DEFER_RUNTIME_DEPS != "false" && $DEFER_RUNTIME_DEPS != "true" ]]; then
-  print_error "OMARCHY_DEFER_RUNTIME_DEPS must be true or false"
+  print_error "SIGMAOS_DEFER_RUNTIME_DEPS must be true or false"
   exit 1
 fi
 
-# Deferring runtime dependencies is only sound for the omarchy pair, and only
+# Deferring runtime dependencies is only sound for the sigmaos pair, and only
 # when both halves are built together: the pair depends on each other and on
 # packages that a sharded pipeline builds in other jobs, and the consumer of
 # this mode installs the assembled set in one verified transaction. Check the
@@ -123,16 +123,16 @@ if [[ $DEFER_RUNTIME_DEPS == "true" ]]; then
   for package in $PACKAGES; do
     ((deferred_count += 1))
     case $package in
-      omarchy|omarchy-dev) deferred_runtime=1 ;;
-      omarchy-settings|omarchy-settings-dev) deferred_settings=1 ;;
+      sigmaos|sigmaos-dev) deferred_runtime=1 ;;
+      sigmaos-settings|sigmaos-settings-dev) deferred_settings=1 ;;
       *)
-        print_error "OMARCHY_DEFER_RUNTIME_DEPS only applies to the omarchy/omarchy-settings pair, not $package"
+        print_error "SIGMAOS_DEFER_RUNTIME_DEPS only applies to the sigmaos/sigmaos-settings pair, not $package"
         exit 1
         ;;
     esac
   done
   if (( deferred_runtime != 1 || deferred_settings != 1 || deferred_count != 2 )); then
-    print_error "OMARCHY_DEFER_RUNTIME_DEPS requires --package with exactly the omarchy pair"
+    print_error "SIGMAOS_DEFER_RUNTIME_DEPS requires --package with exactly the sigmaos pair"
     exit 1
   fi
 fi
@@ -257,14 +257,14 @@ DOCKER_ARGS=(
   -e ARCH="$ARCH"
   -e MIRROR="$MIRROR"
   -e PACKAGES="$PACKAGES"
-  -e OMARCHY_RC_PINS="${OMARCHY_RC_PINS:-}"
-  -e OMARCHY_PUBLISHED_REPO_URL="${OMARCHY_PUBLISHED_REPO_URL-https://pkgs.omarchy.org}"
+  -e SIGMAOS_RC_PINS="${SIGMAOS_RC_PINS:-}"
+  -e SIGMAOS_PUBLISHED_REPO_URL="${SIGMAOS_PUBLISHED_REPO_URL-https://pkgs.sigmaos.org}"
   -e DEFER_RUNTIME_DEPS="$DEFER_RUNTIME_DEPS"
   -e BUILD_PLAN_DIR=/build-plan
   -v "$PLAN_DIR:/build-plan"
   -v "$PACKAGE_CACHE_DIR:/var/cache/pacman/pkg"
   -v "$BUILD_ROOT/build-output:/build-output"
-  -v "$REPO_ROOT:/pkgs.omarchy.org:ro"
+  -v "$REPO_ROOT:/pkgs.sigmaos.org:ro"
   -v "$BUILD_DIR:/build:ro"
   -v "$BUILD_ROOT/helpers:/helpers:ro"
   -v "$BUILD_ROOT/pkgbuilds:/pkgbuilds:ro"
@@ -276,7 +276,7 @@ DOCKER_ARGS=(
   --tmpfs "/tmp:rw,exec,nosuid,nodev,mode=1777,size=16g"
 )
 
-# The source tree takes the rest of the disk writes: a linux-omarchy tree
+# The source tree takes the rest of the disk writes: a linux-sigmaos tree
 # with debug info peaked at 31.5 GB. Build in memory on hosts with room for
 # that (the 64 GB x86 builders report about 62 GiB); smaller hosts, such as
 # the aarch64 runners, keep it on disk. Podman-created images can leave
@@ -342,15 +342,15 @@ echo "  Blocked:        ${#BLOCKED_PACKAGES[@]}"
 # The release caller supplies a fresh directory. A completed result
 # distinguishes package failures from an interrupted/failed orchestrator;
 # only artifacts belonging to fully successful builds may be published.
-if [[ -n "${OMARCHY_BUILD_RESULT_DIR:-}" ]]; then
-  mkdir -p "$OMARCHY_BUILD_RESULT_DIR"
-  : > "$OMARCHY_BUILD_RESULT_DIR/artifacts"
+if [[ -n "${SIGMAOS_BUILD_RESULT_DIR:-}" ]]; then
+  mkdir -p "$SIGMAOS_BUILD_RESULT_DIR"
+  : > "$SIGMAOS_BUILD_RESULT_DIR/artifacts"
   for package in "${SUCCESSFUL_PACKAGES[@]}"; do
-    cat "$PLAN_DIR/artifacts/$package" >> "$OMARCHY_BUILD_RESULT_DIR/artifacts"
+    cat "$PLAN_DIR/artifacts/$package" >> "$SIGMAOS_BUILD_RESULT_DIR/artifacts"
   done
-  printf '%s\n' "${FAILED_PACKAGES[@]}" | sed '/^$/d' > "$OMARCHY_BUILD_RESULT_DIR/failed"
-  printf '%s\n' "${BLOCKED_PACKAGES[@]}" | sed '/^$/d' > "$OMARCHY_BUILD_RESULT_DIR/blocked"
-  touch "$OMARCHY_BUILD_RESULT_DIR/complete"
+  printf '%s\n' "${FAILED_PACKAGES[@]}" | sed '/^$/d' > "$SIGMAOS_BUILD_RESULT_DIR/failed"
+  printf '%s\n' "${BLOCKED_PACKAGES[@]}" | sed '/^$/d' > "$SIGMAOS_BUILD_RESULT_DIR/blocked"
+  touch "$SIGMAOS_BUILD_RESULT_DIR/complete"
 fi
 
 if (( ${#FAILED_PACKAGES[@]} + ${#BLOCKED_PACKAGES[@]} )); then

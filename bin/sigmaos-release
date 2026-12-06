@@ -28,29 +28,29 @@ source "$BUILD_ROOT/helpers/message-helpers.sh"
 source "$BUILD_ROOT/helpers/docker-helpers.sh"
 source "$BUILD_ROOT/helpers/paths.sh"
 
-UPSTREAM_URL="${OMARCHY_UPSTREAM_URL:-https://github.com/omacom/omarchy.git}"
-UPSTREAM_REPO="${OMARCHY_UPSTREAM_REPO:-omacom/omarchy}"
-PKGS_REPO="${OMARCHY_PKGS_REPO:-omacom/omarchy-pkgs}"
-SITE_REPO="${OMARCHY_SITE_REPO:-omacom/omarchy-site}"
-ISO_REPO="${OMARCHY_ISO_REPO:-omacom/omarchy-iso}"
-DEV_BRANCH="${OMARCHY_DEV_BRANCH:-quattro}"
+UPSTREAM_URL="${SIGMAOS_UPSTREAM_URL:-https://github.com/AaryanSinghChauhan09/SigmaOS-userland.git}"
+UPSTREAM_REPO="${SIGMAOS_UPSTREAM_REPO:-AaryanSinghChauhan09/SigmaOS-userland}"
+PKGS_REPO="${SIGMAOS_PKGS_REPO:-omacom/sigmaos-pkgs}"
+SITE_REPO="${SIGMAOS_SITE_REPO:-AaryanSinghChauhan09/SigmaOS-site}"
+ISO_REPO="${SIGMAOS_ISO_REPO:-AaryanSinghChauhan09/SigmaOS-ISO}"
+DEV_BRANCH="${SIGMAOS_DEV_BRANCH:-main}"
 
-PKGS_DB_BASE="${OMARCHY_PKGS_DB_BASE:-https://pkgs.omarchy.org}"
+PKGS_DB_BASE="${SIGMAOS_PKGS_DB_BASE:-https://pkgs.sigmaos.org}"
 # The first CI architecture supplies the version-ordering floor when cutting
 # pins. Readiness checks below still verify every architecture CI publishes
 # before an RC or final release can move forward.
 OBSERVED_ARCH=$(reference_arch)
-RC_DB_URL="$PKGS_DB_BASE/rc/$OBSERVED_ARCH/omarchy.db.tar.zst"
+RC_DB_URL="$PKGS_DB_BASE/rc/$OBSERVED_ARCH/sigmaos.db.tar.zst"
 # The Arch mirrors rc and stable packages are built and run against: Arch's
 # for x86_64, Arch Linux ARM's for aarch64.
-RC_ARCH_MIRROR="${OMARCHY_RC_ARCH_MIRROR:-https://rc-mirror.omarchy.org}"
-STABLE_ARCH_MIRROR="${OMARCHY_STABLE_ARCH_MIRROR:-https://stable-mirror.omarchy.org}"
-RC_ARM_MIRROR="${OMARCHY_RC_ARM_MIRROR:-https://arm-rc-mirror.omarchy.org}"
-STABLE_ARM_MIRROR="${OMARCHY_STABLE_ARM_MIRROR:-https://arm-stable-mirror.omarchy.org}"
+RC_ARCH_MIRROR="${SIGMAOS_RC_ARCH_MIRROR:-https://rc-mirror.sigmaos.org}"
+STABLE_ARCH_MIRROR="${SIGMAOS_STABLE_ARCH_MIRROR:-https://stable-mirror.sigmaos.org}"
+RC_ARM_MIRROR="${SIGMAOS_RC_ARM_MIRROR:-https://arm-rc-mirror.sigmaos.org}"
+STABLE_ARM_MIRROR="${SIGMAOS_STABLE_ARM_MIRROR:-https://arm-stable-mirror.sigmaos.org}"
 
 SRCDEST_DIR="$BUILD_ROOT/.srcdest"
-MIRROR_CLONE="$SRCDEST_DIR/omarchy"          # bare mirror (shared with bin/omarchy-pkgs)
-WORK_CLONE="$SRCDEST_DIR/omarchy-work"       # working clone for pick/cherry-pick
+MIRROR_CLONE="$SRCDEST_DIR/sigmaos"          # bare mirror (shared with bin/sigmaos-pkgs)
+WORK_CLONE="$SRCDEST_DIR/sigmaos-work"       # working clone for pick/cherry-pick
 RC_WORKTREE="$BUILD_ROOT/.worktrees/rc"      # pkgs repo rc branch worktree
 
 ASSUME_YES=false
@@ -194,7 +194,7 @@ ssh_push_url() { # https://github.com/a/b.git -> git@github.com:a/b.git
     echo "$url"
   fi
 }
-UPSTREAM_PUSH_URL="${OMARCHY_UPSTREAM_PUSH_URL:-$(ssh_push_url "$UPSTREAM_URL")}"
+UPSTREAM_PUSH_URL="${SIGMAOS_UPSTREAM_PUSH_URL:-$(ssh_push_url "$UPSTREAM_URL")}"
 
 ensure_mirror_clone() {
   if [[ -d "$MIRROR_CLONE" ]]; then
@@ -299,7 +299,7 @@ published_version() {
   # A unique query string busts the CDN cache: right after a sync the plain
   # URL can keep serving the previous db for a while, which reads as "not
   # published yet" to status, the wait loop, and ship's pre-checks.
-  if ! curl -sf "$PKGS_DB_BASE/$channel/$arch/omarchy.db.tar.zst?$(date +%s%N)" -o "$tmp"; then
+  if ! curl -sf "$PKGS_DB_BASE/$channel/$arch/sigmaos.db.tar.zst?$(date +%s%N)" -o "$tmp"; then
     rm -f "$tmp"
     return 2
   fi
@@ -310,7 +310,7 @@ published_version() {
   rm -f "$tmp"
   awk '
     function emit() {
-      if (!found && name == "omarchy" && version != "") { print version; found = 1 }
+      if (!found && name == "sigmaos" && version != "") { print version; found = 1 }
       name = ""; version = ""
     }
     $0 == "%FILENAME%" { emit(); next }
@@ -333,7 +333,7 @@ all_arches_at_version() { # all_arches_at_version <channel> <pkgver>
 rc_branch_pin() { # prints "pkgver commit", empty when no rc branch
   local ref="origin/rc" pkgbuild
   git -C "$BUILD_ROOT" fetch --quiet origin rc 2>/dev/null || true
-  pkgbuild=$(git -C "$BUILD_ROOT" show "$ref:pkgbuilds/omarchy/PKGBUILD" 2>/dev/null) || return 0
+  pkgbuild=$(git -C "$BUILD_ROOT" show "$ref:pkgbuilds/sigmaos/PKGBUILD" 2>/dev/null) || return 0
   local pkgver commit
   pkgver=$(grep -E '^pkgver=' <<<"$pkgbuild" | head -1 | cut -d= -f2)
   commit=$(grep -E '^_commit=' <<<"$pkgbuild" | head -1 | cut -d= -f2 | tr -d "'\"")
@@ -438,28 +438,28 @@ prepare_rc_worktree() {
   fi
 }
 
-cut_pins() { # cut_pins <omarchy-pkgs release args...>
+cut_pins() { # cut_pins <sigmaos-pkgs release args...>
   prepare_rc_worktree
   # The pin engine's "edge DB" is the ordering floor and rc auto-numbering
   # source; in the pipeline model that floor is the rc channel.
   (cd "$RC_WORKTREE" &&
-    OMARCHY_EDGE_DB_URL="$RC_DB_URL" OMARCHY_RELEASE_CHANNELS="rc + edge via release-rc.yml (stable only by promotion in ship)" \
-      bin/omarchy-pkgs release "$@" --no-push --yes)
+    SIGMAOS_EDGE_DB_URL="$RC_DB_URL" SIGMAOS_RELEASE_CHANNELS="rc + edge via release-rc.yml (stable only by promotion in ship)" \
+      bin/sigmaos-pkgs release "$@" --no-push --yes)
   git -C "$RC_WORKTREE" push --force-with-lease origin rc
 }
 
 # --- ISO ---------------------------------------------------------------------
 
 iso_checkout() { # prints a usable omarchy-iso checkout, cloning to tmp if needed
-  if [[ -n "${OMARCHY_ISO_DIR:-}" && -d "${OMARCHY_ISO_DIR:-}" ]]; then
-    echo "$OMARCHY_ISO_DIR"
+  if [[ -n "${SIGMAOS_ISO_DIR:-}" && -d "${SIGMAOS_ISO_DIR:-}" ]]; then
+    echo "$SIGMAOS_ISO_DIR"
     return 0
   fi
   if [[ -d "$BUILD_ROOT/../omarchy-iso/.git" ]]; then
     realpath "$BUILD_ROOT/../omarchy-iso"
     return 0
   fi
-  local tmp="$SRCDEST_DIR/omarchy-iso"
+  local tmp="$SRCDEST_DIR/sigmaos-iso"
   if [[ -d "$tmp" ]]; then
     git -C "$tmp" remote set-url origin "https://github.com/$ISO_REPO.git"
     git -C "$tmp" pull --ff-only --quiet || true
@@ -512,7 +512,7 @@ maybe_iso() { # maybe_iso <version> <rc|final> <iso_mode: ask|yes|no>
 # --- website -----------------------------------------------------------------
 
 update_website() { # update_website <version>
-  local version="$1" tmp="$SRCDEST_DIR/omarchy-site"
+  local version="$1" tmp="$SRCDEST_DIR/sigmaos-site"
   print_info "Updating $SITE_REPO ISO references to $version..."
   if [[ -d "$tmp" ]]; then
     git -C "$tmp" fetch --quiet origin && git -C "$tmp" reset --quiet --hard origin/HEAD
@@ -878,7 +878,7 @@ cmd_rc() { # cmd_rc <iso_mode> <wait> [version]  (version: start opening a minor
       print_info "$tag already tags this head — pinning it"
     else
       tag=$(rc_tag "$version" "$((${n:-0} + 1))")
-      confirm "Tag $DEV_BRANCH@${head:0:12} as $tag on $UPSTREAM_REPO, pin omarchy + omarchy-settings to it and publish to rc + edge?" || exit 1
+      confirm "Tag $DEV_BRANCH@${head:0:12} as $tag on $UPSTREAM_REPO, pin omarchy + sigmaos-settings to it and publish to rc + edge?" || exit 1
       ensure_mirror_clone
       push_upstream_ref "$head" "refs/tags/$tag"
       if [[ "$(resolve_tag_commit "$tag")" != "$head" ]]; then
@@ -889,7 +889,7 @@ cmd_rc() { # cmd_rc <iso_mode> <wait> [version]  (version: start opening a minor
     fi
     cut_pins "$tag"
   else
-    confirm "Pin omarchy + omarchy-settings to $ref@${head:0:12} as the next ${version}rcN and publish to rc + edge?" || exit 1
+    confirm "Pin omarchy + sigmaos-settings to $ref@${head:0:12} as the next ${version}rcN and publish to rc + edge?" || exit 1
     cut_pins rc --base "$version" --ref "$ref"
   fi
 
@@ -1073,7 +1073,7 @@ cmd_ship() {
   # 4. Final pins onto master: the repo record. Edge already serves the final
   # from step 2, so the merge's publish finds nothing to build.
   local master_ver
-  master_ver=$(git -C "$BUILD_ROOT" show origin/master:pkgbuilds/omarchy/PKGBUILD 2>/dev/null | grep -E '^pkgver=' | head -1 | cut -d= -f2)
+  master_ver=$(git -C "$BUILD_ROOT" show origin/master:pkgbuilds/sigmaos/PKGBUILD 2>/dev/null | grep -E '^pkgver=' | head -1 | cut -d= -f2)
   if [[ "$master_ver" == "$version" ]]; then
     print_success "4/7 master already carries the $version pins"
   else
@@ -1392,7 +1392,7 @@ cmd_self_test() {
   CI_ARCHES="x86_64 aarch64"
   expect "ARM stable behind rc takes rc's snapshot" "$(mirror_sync_hint 1792494243 1791398870 aarch64 | grep -o 'omarchy-mirror-promote-arm --from [^ ]* --to [^ ,]*')" "omarchy-mirror-promote-arm --from omarchy:omarchy-mirror-arm-rc --to omarchy:omarchy-mirror-arm-stable"
   expect "ARM stable ahead of rc is not rolled back" "$(mirror_sync_hint 1791398870 1792494243 aarch64 | grep -o 'omarchy-mirror-promote-arm --from [^ ]* --to [^ ,]*')" "omarchy-mirror-promote-arm --from omarchy:omarchy-mirror-arm-stable --to omarchy:omarchy-mirror-arm-rc"
-  expect "an unreadable ARM mirror names its hosts" "$(mirror_sync_hint 1792494243 unreadable aarch64 | grep -o 'https://arm-[a-z]*-mirror.omarchy.org' | paste -sd' ')" "https://arm-rc-mirror.omarchy.org https://arm-stable-mirror.omarchy.org"
+  expect "an unreadable ARM mirror names its hosts" "$(mirror_sync_hint 1792494243 unreadable aarch64 | grep -o 'https://arm-[a-z]*-mirror.sigmaos.org' | paste -sd' ')" "https://arm-rc-mirror.sigmaos.org https://arm-stable-mirror.sigmaos.org"
   echo ""
   if ((failures == 0)); then
     print_success "Self-test passed"

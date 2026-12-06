@@ -1,11 +1,11 @@
 #!/bin/bash
-# Omarchy release management for the omarchy + omarchy-settings package pair.
+# SigmaOS release management for the sigmaos + sigmaos-settings package pair.
 #
 # Cuts a release by rewriting both PKGBUILDs in lockstep (same _tag/_commit/
 # pkgver/sha256sums), committing, and pushing.
 #
-# This is the pin ENGINE. The release front door is bin/omarchy-release, which
-# drives it against the rc channel (OMARCHY_EDGE_DB_URL points at the rc db,
+# This is the pin ENGINE. The release front door is bin/sigmaos-release, which
+# drives it against the rc channel (SIGMAOS_EDGE_DB_URL points at the rc db,
 # pins commit to the rc branch) as part of the edge → rc → stable pipeline.
 # Direct invocations work as before and target the current branch + edge.
 #
@@ -22,12 +22,12 @@ source "$BUILD_ROOT/helpers/message-helpers.sh"
 source "$BUILD_ROOT/helpers/paths.sh"
 source "$BUILD_ROOT/helpers/package-metadata.sh"
 
-UPSTREAM_URL="${OMARCHY_UPSTREAM_URL:-https://github.com/omacom/omarchy.git}"
-EDGE_DB_URL="${OMARCHY_EDGE_DB_URL:-https://pkgs.omarchy.org/edge/$(reference_arch)/omarchy.db.tar.zst}"
-RELEASE_PACKAGES=(omarchy omarchy-settings)
+UPSTREAM_URL="${SIGMAOS_UPSTREAM_URL:-https://github.com/AaryanSinghChauhan09/SigmaOS-userland.git}"
+EDGE_DB_URL="${SIGMAOS_EDGE_DB_URL:-https://pkgs.sigmaos.org/edge/$(reference_arch)/sigmaos.db.tar.zst}"
+RELEASE_PACKAGES=(sigmaos sigmaos-settings)
 DEFAULT_RC_REF="quattro"
 SRCDEST_DIR="$BUILD_ROOT/.srcdest"
-CLONE_DIR="$SRCDEST_DIR/omarchy"
+CLONE_DIR="$SRCDEST_DIR/sigmaos"
 
 show_usage() {
   cat <<EOF
@@ -62,7 +62,7 @@ Options for release:
 
 Every release updates ${RELEASE_PACKAGES[*]} together: same _tag, _commit,
 pkgver, and sha256sums. Pushed to master, publish.yml builds the pair for edge.
-Release candidates and finals go through bin/omarchy-release instead, which
+Release candidates and finals go through bin/sigmaos-release instead, which
 pins them on the rc branch and builds them with release-rc.yml.
 EOF
 }
@@ -190,7 +190,7 @@ ensure_clone() {
 guard_clean_tree() {
   local dirty
   dirty=$(cd "$BUILD_ROOT" && git status --porcelain -- \
-    pkgbuilds/omarchy/PKGBUILD pkgbuilds/omarchy-settings/PKGBUILD)
+    pkgbuilds/sigmaos/PKGBUILD pkgbuilds/sigmaos-settings/PKGBUILD)
   if [[ -n "$dirty" ]]; then
     print_error "Uncommitted changes on the release PKGBUILDs — commit or stash them first:"
     echo "$dirty"
@@ -204,7 +204,7 @@ guard_clean_tree() {
 #   same version, same commit          -> no-op, or pkgrel +1 with --rebuild
 guard_version_ordering() {
   local new_pkgver="$1" new_commit="$2" rebuild="$3" force="$4" published
-  if ! published=$(published_edge_version omarchy); then
+  if ! published=$(published_edge_version sigmaos); then
     print_error "Could not read the published edge DB ($EDGE_DB_URL) — refusing to release blind"
     exit 1
   fi
@@ -222,7 +222,7 @@ guard_version_ordering() {
       print_warning "Rebuild: same source ($new_pkgver @ ${new_commit:0:12}), pkgrel $current_pkgrel → $RELEASE_PKGREL"
       return 0
     fi
-    print_success "Nothing to release — omarchy is already at $new_pkgver from commit ${new_commit:0:12} (use --rebuild to force a repackage)"
+    print_success "Nothing to release — sigmaos is already at $new_pkgver from commit ${new_commit:0:12} (use --rebuild to force a repackage)"
     exit 0
   fi
 
@@ -249,7 +249,7 @@ guard_version_ordering() {
       floor="$published_pkgver" floor_src="published edge DB"
     fi
   else
-    print_warning "omarchy not found in the published edge DB yet — guarding against the current PKGBUILD only"
+    print_warning "sigmaos not found in the published edge DB yet — guarding against the current PKGBUILD only"
   fi
   if [[ $(vercmp "$new_pkgver" "$floor") -le 0 ]]; then
     if [[ "$force" == true && "$floor_src" == "current PKGBUILD" ]]; then
@@ -449,7 +449,7 @@ cmd_release() {
     # Next rc number: one past the highest of the published edge DB and the
     # current PKGBUILD for this base.
     local published_ver
-    if ! published_ver=$(published_edge_version omarchy); then
+    if ! published_ver=$(published_edge_version sigmaos); then
       print_error "Could not read the published edge DB ($EDGE_DB_URL) — refusing to auto-number the RC blind"
       exit 1
     fi
@@ -509,12 +509,12 @@ cmd_release() {
   print_info "Tag:      ${tag:-<none — cut from bare commit>}"
   print_info "Commit:   $commit"
   print_info "Pkgver:   $pkgver-$RELEASE_PKGREL"
-  if [[ -n "${OMARCHY_RELEASE_CHANNELS:-}" ]]; then
-    print_info "Channel:  $OMARCHY_RELEASE_CHANNELS"
+  if [[ -n "${SIGMAOS_RELEASE_CHANNELS:-}" ]]; then
+    print_info "Channel:  $SIGMAOS_RELEASE_CHANNELS"
   elif version_is_prerelease "$pkgver"; then
     print_info "Channel:  edge only (pre-release)"
   else
-    print_info "Channel:  edge (finals reach stable through bin/omarchy-release ship)"
+    print_info "Channel:  edge (finals reach stable through bin/sigmaos-release ship)"
   fi
   echo ""
 
@@ -537,16 +537,16 @@ cmd_release() {
   if [[ "$no_push" == true ]]; then
     print_info "Committing locally (--no-push)..."
     (cd "$BUILD_ROOT" &&
-      git commit -m "Release omarchy $pkgver" -- pkgbuilds/omarchy/PKGBUILD pkgbuilds/omarchy-settings/PKGBUILD)
-    print_success "Committed release omarchy $pkgver (not pushed)"
+      git commit -m "Release sigmaos $pkgver" -- pkgbuilds/sigmaos/PKGBUILD pkgbuilds/sigmaos-settings/PKGBUILD)
+    print_success "Committed release sigmaos $pkgver (not pushed)"
   else
     local branch
     branch=$(cd "$BUILD_ROOT" && git rev-parse --abbrev-ref HEAD)
     print_info "Committing and pushing to $branch..."
     (cd "$BUILD_ROOT" &&
-      git commit -m "Release omarchy $pkgver" -- pkgbuilds/omarchy/PKGBUILD pkgbuilds/omarchy-settings/PKGBUILD &&
+      git commit -m "Release sigmaos $pkgver" -- pkgbuilds/sigmaos/PKGBUILD pkgbuilds/sigmaos-settings/PKGBUILD &&
       git push origin HEAD)
-    print_success "Pushed release omarchy $pkgver to $branch"
+    print_success "Pushed release sigmaos $pkgver to $branch"
 
     if [[ "$branch" == "master" ]]; then
       print_info "publish.yml builds and publishes the pair to edge from this push."
@@ -554,8 +554,8 @@ cmd_release() {
       if [[ "$open_pr" == true ]]; then
         if command -v gh >/dev/null; then
           gh pr create --base master --head "$branch" \
-            --title "Release omarchy $pkgver" \
-            --body "$(printf 'Cut with bin/omarchy-pkgs release.\n\n- pkgver: %s-1\n- tag: %s\n- commit: %s\n\nMerging publishes the pair to edge through publish.yml.' \
+            --title "Release sigmaos $pkgver" \
+            --body "$(printf 'Cut with bin/sigmaos-pkgs release.\n\n- pkgver: %s-1\n- tag: %s\n- commit: %s\n\nMerging publishes the pair to edge through publish.yml.' \
               "$pkgver" "${tag:-<none — bare commit>}" "$commit")"
         else
           print_warning "--pr requested but gh is not installed — open the PR manually"
@@ -601,7 +601,7 @@ cmd_self_test() {
     fi
   }
 
-  print_header "omarchy-pkgs self-test"
+  print_header "sigmaos-pkgs self-test"
 
   echo "Tag normalization:"
   check_norm v4.0.0 4.0.0

@@ -4,7 +4,7 @@
 # SEP_BIO_REARM after a verified password ends it. After sudo or polkit
 # accepts a password, pam_aurora_touchid hands it to a root helper, which
 # checks it again through its own PAM service and re-arms Touch ID.
-# omarchy-mac adds the module to those stacks once the owner turns Touch ID on.
+# sigmaos-mac adds the module to those stacks once the owner turns Touch ID on.
 #
 # From aurora-silicon/aurora-sep-userspace touchid-rearm/, with two changes:
 # the socket and the helper take root callers only (root-callers-only.patch,

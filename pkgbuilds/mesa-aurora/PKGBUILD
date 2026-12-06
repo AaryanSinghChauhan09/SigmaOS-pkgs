@@ -7,7 +7,7 @@ pkgver=26.3.0_devel.20261120.232519.fb3b11e121c
 pkgrel=1
 pkgdesc='Aurora Asahi Gallium, Zink and Honeykrisp'
 arch=('aarch64')
-groups=('omarchy-platform-apple-silicon')
+groups=('sigmaos-platform-apple-silicon')
 url='https://github.com/omacom/mesa'
 license=('MIT')
 # omacom/mesa tag edgeC (branch carry/aurora-7.3): aurora-silicon/mesa
@@ -52,7 +52,7 @@ _meson() {
 build() {
   # The bootstrap builds only three shader tools; the driver build runs tests.
   _meson "$_src" tools "${_options[@]}" -Dllvm=enabled -Dbuild-tests=false
-  ninja -C tools -j "${OMARCHY_BUILD_JOBS:-10}" \
+  ninja -C tools -j "${SIGMAOS_BUILD_JOBS:-10}" \
     src/compiler/clc/mesa_clc src/compiler/spirv/vtn_bindgen2 src/asahi/clc/asahi_clc
   printf '%s\n' '[binaries]' \
     "mesa_clc = '$srcdir/tools/src/compiler/clc/mesa_clc'" \
@@ -63,12 +63,12 @@ build() {
     -Dllvm=enabled -Dshared-llvm=enabled -Dspirv-tools=disabled \
     -Dmesa-clc=system -Dprecomp-compiler=system \
     -Dbuild-tests=true
-  meson compile -C build -j "${OMARCHY_BUILD_JOBS:-10}"
+  meson compile -C build -j "${SIGMAOS_BUILD_JOBS:-10}"
   DESTDIR="$srcdir/mesa-stage" meson install -C build --no-rebuild
 }
 check() {
   meson test -C build --print-errorlogs \
-    --num-processes "${OMARCHY_BUILD_JOBS:-10}" || return 1
+    --num-processes "${SIGMAOS_BUILD_JOBS:-10}" || return 1
   # Only the Gallium megadriver, for llvmpipe, links LLVM, and exactly one LLVM.
   # makepkg versions the 'libLLVM.so' depend only from executable files that
   # link it, so libgallium must be one. Nothing packaged links SPIRV-Tools.

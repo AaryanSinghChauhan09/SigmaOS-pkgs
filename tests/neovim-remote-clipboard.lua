@@ -9,8 +9,8 @@ local function setup(env, options)
   end
   for key, value in pairs(env) do vim.env[key] = value end
   vim.g.clipboard = nil
-  vim.g.omarchy_remote_clipboard_sync = options and options.sync
-  vim.g.omarchy_remote_clipboard_osc52 = options and options.osc52
+  vim.g.sigmaos_remote_clipboard_sync = options and options.sync
+  vim.g.sigmaos_remote_clipboard_osc52 = options and options.osc52
   vim.opt.clipboard = options and options.clipboard or ""
   writes, reads, emitted = {}, {}, {}
   read_result, failed, write_failed = nil, false, false

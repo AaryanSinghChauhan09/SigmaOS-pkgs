@@ -1,7 +1,7 @@
 # Maintainer: Spencer Bull <spencer@omarchy.org>
 
 # Omarchy tracks Perplexity's own Debian repository, the feed the app updates
-# itself from. .omarchy/upstream.sh rewrites the version and checksums below
+# itself from. .sigmaos/upstream.sh rewrites the version and checksums below
 # from that repository's package index.
 
 pkgname=perplexity

@@ -686,7 +686,7 @@ def resolve_source_variables(watch, path, fetch):
 
 
 def sync(package, fetch, min_age=0, check=False):
-    metadata = json.loads((package / ".omarchy/package.json").read_text())
+    metadata = json.loads((package / ".sigmaos/package.json").read_text())
     if metadata.get("sync") is False:
         return {"status": "skipped", "reason": "upstream updates held by sync=false"}
     watch = metadata["upstream"]["watch"]
@@ -770,7 +770,7 @@ def main():
     args = parser.parse_args()
     package = args.package.resolve()
     if args.command == "validate":
-        validate(json.loads((package / ".omarchy/package.json").read_text())["upstream"]["watch"])
+        validate(json.loads((package / ".sigmaos/package.json").read_text())["upstream"]["watch"])
         return
     with tempfile.TemporaryDirectory(prefix="upstream-watch-") as cache:
         fetch = Fetcher(os.environ.get("UPSTREAM_CACHE_DIR", cache))

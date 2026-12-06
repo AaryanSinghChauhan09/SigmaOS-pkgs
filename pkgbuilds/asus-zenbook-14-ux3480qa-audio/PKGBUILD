@@ -16,7 +16,7 @@ pkgrel=3
 pkgdesc='UCM profile for the ASUS Zenbook 14 UX3480QA speakers and microphones'
 arch=('aarch64')
 # Qualcomm-only: the pacman platform guard keeps it off other hardware.
-groups=('omarchy-platform-qualcomm')
+groups=('sigmaos-platform-qualcomm')
 url="https://github.com/omacom/omarchy-pkgs"
 license=('MIT')
 depends=('linux-firmware-qcom' 'alsa-ucm-conf')

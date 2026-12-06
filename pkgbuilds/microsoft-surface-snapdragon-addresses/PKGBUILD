@@ -10,7 +10,7 @@ pkgrel=2
 pkgdesc="Wi-Fi and Bluetooth addresses for Snapdragon Microsoft Surface devices from the firmware address variable"
 arch=('aarch64')
 # Qualcomm-only: the pacman platform guard keeps it off other hardware.
-groups=('omarchy-platform-qualcomm')
+groups=('sigmaos-platform-qualcomm')
 url="https://github.com/omacom/omarchy-pkgs"
 license=('MIT')
 depends=('bash' 'bluez-utils' 'iproute2' 'systemd')

@@ -62,7 +62,7 @@ package_splinterm() {
   ln -s splinterm-xdg-terminal-exec "$pkgdir/usr/bin/splinterm-dojos"
   ln -s splinterm-xdg-terminal-exec "$pkgdir/usr/bin/splinterm-sessions"
   ln -s splinterm-xdg-terminal-exec "$pkgdir/usr/bin/splinterm-reopen"
-  install -Dm755 tools/generate-omarchy-theme.py "$pkgdir/usr/bin/generate-omarchy-theme.py"
+  install -Dm755 tools/generate-sigmaos-theme.py "$pkgdir/usr/bin/generate-sigmaos-theme.py"
   install -Dm755 tools/automation/splinterm-dojo-picker.py "$pkgdir/usr/bin/splinterm-dojo-picker"
   ln -s splinterm-dojo-picker "$pkgdir/usr/bin/splinterm-session-picker"
 
@@ -74,14 +74,14 @@ package_splinterm() {
     "$pkgdir/usr/share/icons/hicolor/scalable/apps/com.oldjobobo.splinterm.svg"
   install -Dm644 dist/systemd/user/splinterd.service "$pkgdir/usr/lib/systemd/user/splinterd.service"
   install -Dm644 dist/systemd/user/app-splinterm.slice "$pkgdir/usr/lib/systemd/user/app-splinterm.slice"
-  install -Dm755 dist/omarchy/omarchy-launch-screensaver \
-    "$pkgdir/usr/lib/splinterm/integrations/omarchy-launch-screensaver"
-  install -Dm644 dist/omarchy/screensaver.ini "$pkgdir/usr/share/splinterm/omarchy/screensaver.ini"
+  install -Dm755 dist/sigmaos/sigmaos-launch-screensaver \
+    "$pkgdir/usr/lib/splinterm/integrations/sigmaos-launch-screensaver"
+  install -Dm644 dist/sigmaos/screensaver.ini "$pkgdir/usr/share/splinterm/sigmaos/screensaver.ini"
 
   install -Dm644 -t "$pkgdir/usr/share/doc/splinterm" README.md \
     config/splinterm/config.ini config/splinterm/theme.json dist/xdg-terminals.list \
     docs/{packaging,headless,automation,cli,configuration,integrations,images}.md \
-    docs/{omarchy-tmux-reference,presets,remote,usage,accessibility}.md
+    docs/{sigmaos-tmux-reference,presets,remote,usage,accessibility}.md
   install -Dm644 config/splinterm/presets.toml "$pkgdir/usr/share/doc/splinterm/presets.example.toml"
   install -Dm644 -t "$pkgdir/usr/share/licenses/splinterm" LICENSE THIRD_PARTY.md
 }

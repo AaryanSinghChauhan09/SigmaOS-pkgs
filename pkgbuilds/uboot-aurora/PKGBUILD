@@ -3,7 +3,7 @@ pkgver=2026.07.aurora8
 pkgrel=1
 pkgdesc='Aurora common Apple Silicon U-Boot with Neo MTP handoff (Omarchy build: silent console)'
 arch=('aarch64')
-groups=('omarchy-platform-apple-silicon')
+groups=('sigmaos-platform-apple-silicon')
 url='https://github.com/aurora-silicon/u-boot'
 license=('GPL-2.0-or-later')
 _commit=5445237f1dcb0d30213741f85158816d04d65aa7
@@ -51,7 +51,7 @@ prepare() {
 }
 build() {
   cd u-boot
-  make O=build-aurora CROSS_COMPILE="${CROSS_COMPILE:-}" PYTHON3=/usr/bin/python3 -j"${OMARCHY_BUILD_JOBS:-10}"
+  make O=build-aurora CROSS_COMPILE="${CROSS_COMPILE:-}" PYTHON3=/usr/bin/python3 -j"${SIGMAOS_BUILD_JOBS:-10}"
 }
 package() {
   install -Dm644 u-boot/build-aurora/u-boot-nodtb.bin "$pkgdir/usr/lib/asahi-boot/u-boot-nodtb.bin"

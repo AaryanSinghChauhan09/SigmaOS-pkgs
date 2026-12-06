@@ -9,7 +9,7 @@
 # through --stub or Stub=. Keep pkgver at the systemd version Arch Linux ARM
 # ships.
 
-pkgname=systemd-stub-omarchy
+pkgname=systemd-stub-sigmaos
 pkgver=262.2
 pkgrel=1
 pkgdesc="systemd's aarch64 UKI stub with header room for 1024 sections, for UKIs that carry many device trees"
@@ -33,12 +33,12 @@ build() {
     -Dauto_features=disabled \
     -Dtests=false \
     -Dman=disabled \
-    -Dversion-tag="$pkgver-$pkgrel-omarchy" \
+    -Dversion-tag="$pkgver-$pkgrel-sigmaos" \
     -Dvcs-tag=false \
     -Dsbat-distro=arch
   meson compile -C build src/boot/linuxaa64.efi.stub
 }
 
 package() {
-  install -Dm644 build/src/boot/linuxaa64.efi.stub "$pkgdir/usr/lib/systemd-stub-omarchy/linuxaa64.efi.stub"
+  install -Dm644 build/src/boot/linuxaa64.efi.stub "$pkgdir/usr/lib/systemd-stub-sigmaos/linuxaa64.efi.stub"
 }

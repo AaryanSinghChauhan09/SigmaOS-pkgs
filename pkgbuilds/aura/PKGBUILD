@@ -15,7 +15,7 @@ pkgver=1.0.0b13.r20261118
 pkgrel=1
 pkgdesc='Aurora Silicon bootloader for Apple Silicon'
 arch=('aarch64')
-groups=('omarchy-platform-apple-silicon')
+groups=('sigmaos-platform-apple-silicon')
 url='https://github.com/aurora-silicon/aura'
 license=('MIT' 'GPL-2.0-only')
 _commit=703a0a92e0a48a7723c27effb334d2749ec4334a
@@ -43,7 +43,7 @@ prepare() {
   # aura links <name>_{48,128,256}.bin from LOGO_DIR as its built-in logo.
   local size
   for size in 48 128 256; do
-    install -Dm644 "$srcdir/bootlogo_$size.bin" "$srcdir/logo/omarchy_$size.bin"
+    install -Dm644 "$srcdir/bootlogo_$size.bin" "$srcdir/logo/sigmaos_$size.bin"
   done
 }
 build() {
@@ -52,12 +52,12 @@ build() {
   # The pin is not a release tag: label the build <VERSION>-g<commit>.
   export AURA_VERSION_TAG="$(cat VERSION)-g${_commit:0:8}"
   make clean
-  make -j"${OMARCHY_BUILD_JOBS:-10}" RELEASE=1 CHAINLOADING=1 USE_CLANG=1 LOGO_DIR="$srcdir/logo" BUILTIN_LOGO=omarchy
+  make -j"${SIGMAOS_BUILD_JOBS:-10}" RELEASE=1 CHAINLOADING=1 USE_CLANG=1 LOGO_DIR="$srcdir/logo" BUILTIN_LOGO=sigmaos
   install -Dm644 build/aura.bin "$srcdir/stage1/aura-raw.bin"
   install -Dm644 build/aura.macho "$srcdir/stage1/aura.macho"
   install -Dm644 build/aura-boot.macho "$srcdir/stage1/aura-boot.macho"
   make clean
-  make -j"${OMARCHY_BUILD_JOBS:-10}" RELEASE=1 CHAINLOADING=1 ESP_STAGE2=1 USE_CLANG=1 LOGO_DIR="$srcdir/logo" BUILTIN_LOGO=omarchy
+  make -j"${SIGMAOS_BUILD_JOBS:-10}" RELEASE=1 CHAINLOADING=1 ESP_STAGE2=1 USE_CLANG=1 LOGO_DIR="$srcdir/logo" BUILTIN_LOGO=sigmaos
 }
 package() {
   # Required on the installed system, not to build the bootloader.

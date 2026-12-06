@@ -1,13 +1,13 @@
 # Maintainer: The Omarchy Authors
 # Adopted from the Arch Linux linux package.
 
-# The aarch64 build of linux-omarchy. It has a recipe of its own, in a folder
+# The aarch64 build of linux-sigmaos. It has a recipe of its own, in a folder
 # of its own, and that folder's name is its pkgbase so the build and publish
 # tooling can tell its files from the x86_64 recipe's. The packages it makes
-# are linux-omarchy and linux-omarchy-headers, the names x86_64 has, and
-# linux-omarchy-nvidia-open.
-pkgbase=linux-omarchy-aarch64
-_kernel=linux-omarchy
+# are linux-sigmaos and linux-sigmaos-headers, the names x86_64 has, and
+# linux-sigmaos-nvidia-open.
+pkgbase=linux-sigmaos-aarch64
+_kernel=linux-sigmaos
 pkgver=7.3
 pkgrel=77
 # NVIDIA's open kernel modules ship prebuilt as $_kernel-nvidia-open, built in
@@ -2005,7 +2005,7 @@ b2sums_aarch64=('a1f32619797fbfb1e538ed590fc0dd1503003d228226c1cb38b2e3716a498a1
 
 # https://www.kernel.org/pub/linux/kernel/v7.x/sha256sums.asc
 
-export KBUILD_BUILD_HOST=omarchy
+export KBUILD_BUILD_HOST=sigmaos
 export KBUILD_BUILD_USER=$_kernel
 export KBUILD_BUILD_TIMESTAMP="$(date -Ru${SOURCE_DATE_EPOCH:+d @$SOURCE_DATE_EPOCH})"
 
@@ -2058,7 +2058,7 @@ build() {
   # N1x boots through ACPI. The Snapdragon laptops get no device tree from
   # their firmware, so build theirs and skip the other arm64 DTBs that
   # "make all" would build. The headers ship these trees' sources, and
-  # linux-omarchy-dtbs builds the packaged trees from them. The Windows on Arm
+  # linux-sigmaos-dtbs builds the packaged trees from them. The Windows on Arm
   # laptops with the 850, 835 and 7c are named by maker, so their families'
   # phones and boards stay out.
   local dts=(arch/arm64/boot/dts/qcom/{x1,hamoa,glymur,mahua,sc8280xp,sc8180x,sdm850,msm8998-asus,msm8998-hp,msm8998-lenovo,sc7180-acer,sc7180-ecs,sc7280-samsung}*.dts)
@@ -2094,9 +2094,9 @@ _package() {
     'sof-firmware: firmware for Intel SOF audio'
     'wireless-regdb: to set the correct wireless channels of your country'
   )
-  # linux-omarchy-n1x is the name this package had.
-  conflicts=(linux-omarchy-n1x)
-  replaces=(linux-omarchy-n1x)
+  # linux-sigmaos-n1x is the name this package had.
+  conflicts=(linux-sigmaos-n1x)
+  replaces=(linux-sigmaos-n1x)
   provides=(
     ADIOS-MODULE
     KSMBD-MODULE
@@ -2186,8 +2186,8 @@ _package-headers() {
     zlib
     zstd
   )
-  conflicts=(linux-omarchy-n1x-headers)
-  replaces=(linux-omarchy-n1x-headers)
+  conflicts=(linux-sigmaos-n1x-headers)
+  replaces=(linux-sigmaos-n1x-headers)
   provides=(LINUX-HEADERS)
 
   cd $_srcname

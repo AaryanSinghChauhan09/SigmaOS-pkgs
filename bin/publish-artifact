@@ -21,14 +21,14 @@
 # uploaded only after every file it references is present.
 #
 # The remote is an rclone remote (REMOTE, default the production one);
-# OMARCHY_PUBLISH_PREFIX can point a proof run at a scratch prefix.
+# SIGMAOS_PUBLISH_PREFIX can point a proof run at a scratch prefix.
 set -euo pipefail
 BUILD_ROOT=$(realpath "${BASH_SOURCE[0]%/*}/..")
 source "$BUILD_ROOT/helpers/message-helpers.sh"
 source "$BUILD_ROOT/helpers/paths.sh"
 
-REMOTE=${REMOTE:-pkgs.omarchy.org:omarchy-pkgs}
-PREFIX=${OMARCHY_PUBLISH_PREFIX:-}
+REMOTE=${REMOTE:-pkgs.sigmaos.org:sigmaos-pkgs}
+PREFIX=${SIGMAOS_PUBLISH_PREFIX:-}
 FILES=()
 while [[ $# -gt 0 ]]; do
   case $1 in
@@ -62,10 +62,10 @@ done
 # --- 1. pull the current database -----------------------------------------
 mkdir -p "$WORK/repo"
 listing=$(rclone lsf "$DEST/" --s3-no-head 2>/dev/null || true)
-if grep -q '^omarchy.db.tar.zst$' <<<"$listing"; then
-  rclone copy "$DEST/omarchy.db.tar.zst" "$WORK/repo" --s3-no-head
-  rclone copy "$DEST/omarchy.files.tar.zst" "$WORK/repo" --s3-no-head 2>/dev/null || true
-  print_info "Pulled current database ($(tar -tf "$WORK/repo/omarchy.db.tar.zst" | grep -c '/$') entries)"
+if grep -q '^sigmaos.db.tar.zst$' <<<"$listing"; then
+  rclone copy "$DEST/sigmaos.db.tar.zst" "$WORK/repo" --s3-no-head
+  rclone copy "$DEST/sigmaos.files.tar.zst" "$WORK/repo" --s3-no-head 2>/dev/null || true
+  print_info "Pulled current database ($(tar -tf "$WORK/repo/sigmaos.db.tar.zst" | grep -c '/$') entries)"
 else
   print_warning "No database at $DEST — creating a new one"
 fi
@@ -74,8 +74,8 @@ fi
 # newer is left alone: a stale artifact (built before the channel moved on), a
 # re-run of a slot that already landed, an RC carried into an edge that is
 # ahead of it.
-if [[ -f "$WORK/repo/omarchy.db.tar.zst" ]]; then
-  served=$(tar -xO --zstd -f "$WORK/repo/omarchy.db.tar.zst" --wildcards '*/desc' 2>/dev/null | awk '
+if [[ -f "$WORK/repo/sigmaos.db.tar.zst" ]]; then
+  served=$(tar -xO --zstd -f "$WORK/repo/sigmaos.db.tar.zst" --wildcards '*/desc' 2>/dev/null | awk '
     $0 == "%NAME%"    { getline; name = $0; next }
     $0 == "%VERSION%" { getline; print name, $0 }')
   keep=()
@@ -130,10 +130,10 @@ for f in "${FILES[@]}"; do
 done
 
 # --- 4. repo-add (replaces the entry for each pkgname) ---------------------
-( cd "$WORK/repo" && repo-add --quiet omarchy.db.tar.zst "${FILES[@]/#*\//}" )
-ln -sf omarchy.db.tar.zst "$WORK/repo/omarchy.db"
-ln -sf omarchy.files.tar.zst "$WORK/repo/omarchy.files"
-print_info "Database now has $(tar -tf "$WORK/repo/omarchy.db.tar.zst" | grep -c '/$') entries"
+( cd "$WORK/repo" && repo-add --quiet sigmaos.db.tar.zst "${FILES[@]/#*\//}" )
+ln -sf sigmaos.db.tar.zst "$WORK/repo/sigmaos.db"
+ln -sf sigmaos.files.tar.zst "$WORK/repo/sigmaos.files"
+print_info "Database now has $(tar -tf "$WORK/repo/sigmaos.db.tar.zst" | grep -c '/$') entries"
 
 # --- 5. upload: packages, signatures, database last -----------------------
 rclone copy "$WORK/repo" "$DEST" --s3-no-head --ignore-existing --filter '- *.sig' --filter '+ *.pkg.tar.*' --filter '- *'
@@ -144,5 +144,5 @@ for f in "${FILES[@]}"; do
   b=$(basename "$f")
   grep -qxF "$b" <<<"$listing" && grep -qxF "$b.sig" <<<"$listing" || { print_error "Upload incomplete: $b"; exit 1; }
 done
-rclone copy "$WORK/repo" "$DEST" --s3-no-head --checksum --copy-links --filter '+ omarchy.db*' --filter '+ omarchy.files*' --filter '- *'
+rclone copy "$WORK/repo" "$DEST" --s3-no-head --checksum --copy-links --filter '+ sigmaos.db*' --filter '+ sigmaos.files*' --filter '- *'
 print_success "Published ${#FILES[@]} package(s) to $DEST"

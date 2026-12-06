@@ -7,7 +7,7 @@ arch=('any')
 url="https://github.com/HANCORE-linux/Shibumi-Shell"
 license=('MIT')
 depends=(
-  'omarchy'
+  'sigmaos'
   'quickshell'
   'python'
   'python-dbus'

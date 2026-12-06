@@ -1,5 +1,5 @@
 # Maintainer: David Heinemeier Hansson <david@hey.com>
-pkgname='omarchy-amiga-screensaver'
+pkgname='sigmaos-amiga-screensaver'
 pkgver=2026.10.27
 pkgrel=1
 # Pinned by hand to the demo repository's commit and versioned by its date:
@@ -15,9 +15,9 @@ source=("omarchy-amiga-screensaver::git+https://github.com/omacom/omarchy-amiga-
 sha256sums=('b15d042237f39daa954c054872ec8ed1707a27f8a9c362718c3e915669b2a1d5')
 
 package() {
-  cd "$srcdir/omarchy-amiga-screensaver"
+  cd "$srcdir/sigmaos-amiga-screensaver"
 
-  install -d "$pkgdir/usr/share/omarchy-amiga-screensaver"
-  cp -a demos "$pkgdir/usr/share/omarchy-amiga-screensaver/"
+  install -d "$pkgdir/usr/share/sigmaos-amiga-screensaver"
+  cp -a demos "$pkgdir/usr/share/sigmaos-amiga-screensaver/"
   install -Dm644 README.md "$pkgdir/usr/share/licenses/$pkgname/README.md"
 }

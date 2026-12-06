@@ -9,7 +9,7 @@ pkgrel=2
 pkgdesc="Hardware support for the Microsoft Surface Laptop 7 (Snapdragon X Elite) not yet carried upstream"
 arch=('aarch64')
 # Qualcomm-only: the pacman platform guard keeps it off other hardware.
-groups=('omarchy-platform-qualcomm')
+groups=('sigmaos-platform-qualcomm')
 url="https://github.com/omacom/omarchy-pkgs"
 license=('MIT')
 depends=('bash' 'python' 'systemd' 'wireplumber'

@@ -88,7 +88,7 @@ class EdgeMetadataTests(unittest.TestCase):
         # their upstreams, but every bump waits for the owner as a draft PR.
         for name in NAMES:
             with self.subTest(name=name):
-                value = json.loads((ROOT / 'pkgbuilds' / name / '.omarchy/package.json').read_text())
+                value = json.loads((ROOT / 'pkgbuilds' / name / '.sigmaos/package.json').read_text())
                 self.assertEqual(value['source'], 'local')
                 self.assertNotIn('release_ring', value)
                 self.assertNotIn('auto_merge', value)

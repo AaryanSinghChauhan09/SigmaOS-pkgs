@@ -9,8 +9,8 @@ url="https://github.com/herdrdev/herdr"
 license=('Apache-2.0')
 depends=('gcc-libs' 'glibc')
 makedepends=('cargo')
-replaces=('omarchy-herdr')
-conflicts=('omarchy-herdr')
+replaces=('sigmaos-herdr')
+conflicts=('sigmaos-herdr')
 options=('!debug' '!lto')
 
 _zigver=0.16.0

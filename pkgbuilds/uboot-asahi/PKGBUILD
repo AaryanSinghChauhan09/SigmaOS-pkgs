@@ -5,9 +5,9 @@
 # Same name as asahi-alarm's, and nothing generic depends on it: it is only
 # installed when named, or as an upgrade of an installed uboot-asahi.
 # pacman takes a package from the first repository that carries its name:
-# with [omarchy] ahead of [asahi-alarm] this build is installed and kept even
+# with [sigmaos] ahead of [asahi-alarm] this build is installed and kept even
 # after asahi-alarm moves on; with [asahi-alarm] ahead it is installed only as
-# omarchy/uboot-asahi, kept over their build at the same pkgver, and replaced
+# sigmaos/uboot-asahi, kept over their build at the same pkgver, and replaced
 # by a newer one. Keep pkgver and the patch set in step with asahi-alarm's and
 # pkgrel above theirs. No epoch, which would outrank every future asahi-alarm
 # release.

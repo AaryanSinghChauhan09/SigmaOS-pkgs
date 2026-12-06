@@ -21,7 +21,7 @@ depends=(
   'xdg-desktop-portal'
 )
 optdepends=(
-  'omarchy-local-ai: runs the image models Fantasi uses'
+  'sigmaos-local-ai: runs the image models Fantasi uses'
 )
 makedepends=(
   'cmake'

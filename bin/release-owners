@@ -29,11 +29,11 @@ The rules:
   - a directory may replace a name that is not its own only with an
     approval for each of its architectures, whoever makes that name:
     pacman -Syu offers every replacement, and yes is its default;
-  - no directory may make, provide or replace omarchy-keyring;
+  - no directory may make, provide or replace sigmaos-keyring;
   - an approval nothing needs is an error, so none outlives its reason.
 
 Directories that build nothing (bin/build-matrix gives them no entry) and
-omarchy-keyring are left out.
+sigmaos-keyring are left out.
 """
 
 import argparse
@@ -53,8 +53,8 @@ OWNERS = ROOT / "release" / "owners.json"
 VERSION = 2
 ARCHES = ("x86_64", "aarch64")
 # Released by other means: no directory here may take its name.
-UNMAPPED = {"omarchy-keyring"}
-RESERVED = {"omarchy-keyring"}
+UNMAPPED = {"sigmaos-keyring"}
+RESERVED = {"sigmaos-keyring"}
 KINDS = ("provides", "replaces")
 DIR_KEYS = ("dir", "pkgbase", "arches", "names", "provides", "replaces")
 APPROVAL_KEYS = ("dir", "kind", "name", "arches")
@@ -205,14 +205,14 @@ def generate(approved, known=None, changed=None):
 
 
 def keyring_errors():
-    """omarchy-keyring is left out of the file, so its own recipe is held
-    here: it makes omarchy-keyring and nothing else."""
-    if not (ROOT / "pkgbuilds" / "omarchy-keyring" / "PKGBUILD").is_file():
+    """sigmaos-keyring is left out of the file, so its own recipe is held
+    here: it makes sigmaos-keyring and nothing else."""
+    if not (ROOT / "pkgbuilds" / "sigmaos-keyring" / "PKGBUILD").is_file():
         return []
-    e = next(iter(entries(["omarchy-keyring"]).values()), None)
-    if e and (e["pkgbase"], e["names"], e["provides"], e["replaces"]) == ("omarchy-keyring", ["omarchy-keyring"], [], []):
+    e = next(iter(entries(["sigmaos-keyring"]).values()), None)
+    if e and (e["pkgbase"], e["names"], e["provides"], e["replaces"]) == ("sigmaos-keyring", ["sigmaos-keyring"], [], []):
         return []
-    return [f"pkgbuilds/omarchy-keyring must make omarchy-keyring and nothing else, with no provides or replaces: {e}"]
+    return [f"pkgbuilds/sigmaos-keyring must make sigmaos-keyring and nothing else, with no provides or replaces: {e}"]
 
 
 def render(doc):
@@ -367,7 +367,7 @@ def main():
     # The rules apply to what the recipes say, so a stale file and a
     # broken rule show up in one run.
     errors += check(json.loads(fresh))
-    if changed is None or "omarchy-keyring" in changed:
+    if changed is None or "sigmaos-keyring" in changed:
         errors += keyring_errors()
     for e in errors:
         print(f"::error file=release/owners.json::{e}")
@@ -389,41 +389,41 @@ def self_test():
         return {"dir": d, "kind": kind, "name": name, "arches": list(arches)}
 
     good = doc(
-        entry("omarchy", ["omarchy"], ARCHES),
-        entry("omarchy-dev", ["omarchy-dev"], ARCHES, provides=["omarchy"]),
-        entry("linux-omarchy", ["linux-omarchy"], ["x86_64"], provides=["NVIDIA-MODULE"]),
-        entry("linux-omarchy-aarch64", ["linux-omarchy"], ["aarch64"], provides=["NVIDIA-MODULE"]),
+        entry("sigmaos", ["sigmaos"], ARCHES),
+        entry("sigmaos-dev", ["sigmaos-dev"], ARCHES, provides=["sigmaos"]),
+        entry("linux-sigmaos", ["linux-sigmaos"], ["x86_64"], provides=["NVIDIA-MODULE"]),
+        entry("linux-sigmaos-aarch64", ["linux-sigmaos"], ["aarch64"], provides=["NVIDIA-MODULE"]),
         entry("nvidia-utils", ["nvidia-utils"], provides=["opengl-driver"], replaces=["nvidia-libgl"]),
         entry("mesa-aurora", ["mesa-aurora"], ["aarch64"], provides=["opengl-driver"]),
         entry("yaru-icon-theme", ["yaru-icon-theme", "yaru-sound-theme"], pkgbase="yaru"),
-        approved=[approve("omarchy-dev", "provides", "omarchy", ARCHES),
+        approved=[approve("sigmaos-dev", "provides", "sigmaos", ARCHES),
                   approve("nvidia-utils", "replaces", "nvidia-libgl", ["x86_64"])])
     cases = [
-        ("the shapes omarchy-pkgs has", good, None),
+        ("the shapes sigmaos-pkgs has", good, None),
         ("one name, two directories, one arch",
-         doc(entry("weather", ["omarchy"]), entry("omarchy", ["omarchy"])), "omarchy on x86_64 is made by both"),
+         doc(entry("weather", ["sigmaos"]), entry("sigmaos", ["sigmaos"])), "sigmaos on x86_64 is made by both"),
         ("another directory's debug package",
          doc(entry("walker", ["walker"]), entry("evil", ["walker-debug"])), "walker-debug on x86_64 is made by both"),
         ("provides another's package",
-         doc(entry("omarchy", ["omarchy"]), entry("weather", ["weather"], provides=["omarchy"])), "weather provides omarchy, which omarchy makes, without an approval"),
+         doc(entry("sigmaos", ["sigmaos"]), entry("weather", ["weather"], provides=["sigmaos"])), "weather provides sigmaos, which sigmaos makes, without an approval"),
         ("replaces an Arch package",
          doc(entry("weather", ["weather"], replaces=["sudo"])), "weather replaces sudo, without an approval"),
         ("replaces a name no directory makes",
          doc(entry("weather", ["weather"], replaces=["weather-old"])), "weather replaces weather-old, without an approval"),
         ("provides approval does not cover replaces",
-         doc(entry("omarchy", ["omarchy"]), entry("weather", ["weather"], provides=["omarchy"], replaces=["omarchy"]),
-             approved=[approve("weather", "provides", "omarchy", ["x86_64"])]), "weather replaces omarchy, which omarchy makes, without an approval"),
+         doc(entry("sigmaos", ["sigmaos"]), entry("weather", ["weather"], provides=["sigmaos"], replaces=["sigmaos"]),
+             approved=[approve("weather", "provides", "sigmaos", ["x86_64"])]), "weather replaces sigmaos, which sigmaos makes, without an approval"),
         ("approval for one arch of two",
-         doc(entry("omarchy", ["omarchy"], ARCHES), entry("weather", ["weather"], ARCHES, provides=["omarchy"]),
-             approved=[approve("weather", "provides", "omarchy", ["x86_64"])]), '"arches":["aarch64"]'),
+         doc(entry("sigmaos", ["sigmaos"], ARCHES), entry("weather", ["weather"], ARCHES, provides=["sigmaos"]),
+             approved=[approve("weather", "provides", "sigmaos", ["x86_64"])]), '"arches":["aarch64"]'),
         ("approval nothing needs",
          doc(entry("weather", ["weather"], replaces=["weather"]), approved=[approve("weather", "replaces", "weather", ["x86_64"])]), "is not needed: remove it"),
         ("approval for a claim the recipe dropped",
          doc(entry("weather", ["weather"]), approved=[approve("weather", "replaces", "old", ["x86_64"])]), "its recipe does not, so remove the approval"),
         ("makes the keyring",
-         doc(entry("evil", ["omarchy-keyring"])), "no directory may make, provide or replace omarchy-keyring"),
+         doc(entry("evil", ["sigmaos-keyring"])), "no directory may make, provide or replace sigmaos-keyring"),
         ("provides the keyring",
-         doc(entry("evil", ["evil"], provides=["omarchy-keyring"])), "no directory may make, provide or replace omarchy-keyring"),
+         doc(entry("evil", ["evil"], provides=["sigmaos-keyring"])), "no directory may make, provide or replace sigmaos-keyring"),
         ("lists its own debug package",
          doc(entry("walker", ["walker", "walker-debug"])), "lists its own debug package"),
         ("unknown architecture",

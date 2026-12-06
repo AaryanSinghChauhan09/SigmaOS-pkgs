@@ -4,7 +4,7 @@ pkgver=20261023
 pkgrel=2
 pkgdesc='Apple Silicon maintenance scripts: update-m1n1, firmware and initramfs hooks'
 arch=('aarch64')
-groups=('omarchy-platform-apple-silicon')
+groups=('sigmaos-platform-apple-silicon')
 url='https://github.com/asahi-alarm/asahi-scripts'
 license=('MIT')
 provides=("asahi-scripts=$pkgver")

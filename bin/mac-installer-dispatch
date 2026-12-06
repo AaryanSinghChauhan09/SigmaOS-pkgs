@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tell omacom/omarchy-mac-installer that a publish changed the edge channel
+# Tell AaryanSinghChauhan09/SigmaOS-userland-mac-installer that a publish changed the edge channel
 # for aarch64, so it can decide whether to build a new Mac image.
 #
 #   mac-installer-dispatch [--dry-run] RECORD
@@ -24,9 +24,9 @@
 # --dry-run prints the payload instead of sending it, and needs no token.
 set -euo pipefail
 
-REPOSITORY=omacom/omarchy-mac-installer
+REPOSITORY=AaryanSinghChauhan09/SigmaOS-userland-mac-installer
 EVENT_TYPE=edge-mac-changed
-DB_URL=https://pkgs.omarchy.org/edge/aarch64/omarchy.db
+DB_URL=https://pkgs.sigmaos.org/edge/aarch64/sigmaos.db
 DRY_RUN=false
 RECORD=""
 while [[ $# -gt 0 ]]; do

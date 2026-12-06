@@ -1,4 +1,4 @@
-# This lock and removal marker are shared with omarchy-sudo-passwordless.
+# This lock and removal marker are shared with sigmaos-sudo-passwordless.
 # Keep the marker through removal so no grant can be published after its boot
 # cleanup prerequisite disappears. A completed installation clears it again.
 _passwordless_package_transition() (
@@ -18,22 +18,22 @@ _passwordless_package_transition() (
       # lock directory, or an interrupted transaction must not leave the
       # namespace unguarded. The publisher rechecks this marker after it
       # publishes, so it needs no lock to take effect.
-      : >/run/omarchy-sudo-passwordless-package-removing || return 1
+      : >/run/sigmaos-sudo-passwordless-package-removing || return 1
       ;;
   esac
   [[ -d /run/lock && ! -L /run/lock ]] || return 1
   [[ $(/usr/bin/stat -Lc '%u' /run/lock) == "0" ]] || return 1
   ! (( 8#$(/usr/bin/stat -Lc '%a' /run/lock) & 022 )) || return 1
-  exec {lock_fd}>/run/lock/omarchy-sudo-passwordless.lock || return 1
+  exec {lock_fd}>/run/lock/sigmaos-sudo-passwordless.lock || return 1
   # Grant operations are short; a stalled holder must not hang pacman's
   # transaction indefinitely.
   /usr/bin/flock -x -w 60 "$lock_fd" || return 1
   case "$action" in
     begin)
-      /usr/bin/rm -f -- /etc/sudoers.d/99-omarchy-nopasswd-* || return 1
+      /usr/bin/rm -f -- /etc/sudoers.d/99-sigmaos-nopasswd-* || return 1
       ;;
     removed)
-      /usr/bin/rm -f -- /etc/sudoers.d/99-omarchy-nopasswd-* || return 1
+      /usr/bin/rm -f -- /etc/sudoers.d/99-sigmaos-nopasswd-* || return 1
       ;;
     installed)
       # pacman does not stop a transaction on a failed scriptlet, so a failed
@@ -41,12 +41,12 @@ _passwordless_package_transition() (
       # and a fresh install has no earlier step at all. The blocker written
       # above holds while sweeping, so a failure here leaves publication
       # refused; certify completion only with the reserved namespace empty.
-      /usr/bin/rm -f -- /etc/sudoers.d/99-omarchy-nopasswd-* || return 1
-      for rule in /etc/sudoers.d/99-omarchy-nopasswd-*; do
+      /usr/bin/rm -f -- /etc/sudoers.d/99-sigmaos-nopasswd-* || return 1
+      for rule in /etc/sudoers.d/99-sigmaos-nopasswd-*; do
         [[ ! -e $rule && ! -L $rule ]] || return 1
       done
-      [[ -f /etc/tmpfiles.d/omarchy-nopasswd-sudo.conf ]] || return 1
-      /usr/bin/rm -f -- /run/omarchy-sudo-passwordless-package-removing || return 1
+      [[ -f /etc/tmpfiles.d/sigmaos-nopasswd-sudo.conf ]] || return 1
+      /usr/bin/rm -f -- /run/sigmaos-sudo-passwordless-package-removing || return 1
       ;;
     *) return 1 ;;
   esac
@@ -54,7 +54,7 @@ _passwordless_package_transition() (
 
 pre_remove() {
   _passwordless_package_transition begin || {
-    echo "ERROR: Could not revoke temporary Omarchy sudo grants before removing their boot cleanup. Administrator cleanup is required." >&2
+    echo "ERROR: Could not revoke temporary SigmaOS sudo grants before removing their boot cleanup. Administrator cleanup is required." >&2
     return 1
   }
 }
@@ -68,14 +68,14 @@ _apple_silicon() {
 }
 
 _etc_overrides_apply() {
-  echo "Applying Omarchy etc-overrides..."
+  echo "Applying SigmaOS etc-overrides..."
 
   # The hardened CUPS authorization applies on every platform. It waits for the
   # file the cups package owns: an ISO bootstrap without cups installed is left
   # alone and picks it up once cups lands.
-  if [[ -f /etc/cups/cups-files.conf && -f /usr/share/omarchy/etc-overrides/cups-cups-files.conf ]]; then
-    systemd-sysusers /etc/sysusers.d/omarchy-cups-browsed.conf
-    install -m 0640 -o root -g cups /usr/share/omarchy/etc-overrides/cups-cups-files.conf /etc/cups/cups-files.conf
+  if [[ -f /etc/cups/cups-files.conf && -f /usr/share/sigmaos/etc-overrides/cups-cups-files.conf ]]; then
+    systemd-sysusers /etc/sysusers.d/sigmaos-cups-browsed.conf
+    install -m 0640 -o root -g cups /usr/share/sigmaos/etc-overrides/cups-cups-files.conf /etc/cups/cups-files.conf
   fi
 
   # Ensure parent dirs exist. cups-browsed may not be installed yet during ISO
@@ -87,7 +87,7 @@ _etc_overrides_apply() {
   # Users who customize /etc/os-release, /etc/plymouth/plymouthd.conf (theme
   # switch), /etc/cups/cups-browsed.conf, /etc/cups/cups-files.conf, /etc/nsswitch.conf,
   # /etc/security/faillock.conf, or /etc/skel/.bashrc WILL have their changes
-  # reset to Omarchy defaults each time omarchy-settings is upgraded. This is
+  # reset to SigmaOS defaults each time sigmaos-settings is upgraded. This is
   # the trade-off of routing upstream-owned paths through etc-overrides instead
   # of pacman backup=().
   #
@@ -102,17 +102,17 @@ _etc_overrides_apply() {
     fi
   else
     rm -f /etc/os-release
-    cp -f /usr/share/omarchy/etc-overrides/os-release            /etc/os-release
+    cp -f /usr/share/sigmaos/etc-overrides/os-release            /etc/os-release
     chmod 0644 /etc/os-release
   fi
-  cp -f /usr/share/omarchy/etc-overrides/security-faillock.conf  /etc/security/faillock.conf
-  cp -f /usr/share/omarchy/etc-overrides/nsswitch.conf           /etc/nsswitch.conf
+  cp -f /usr/share/sigmaos/etc-overrides/security-faillock.conf  /etc/security/faillock.conf
+  cp -f /usr/share/sigmaos/etc-overrides/nsswitch.conf           /etc/nsswitch.conf
   if [[ -f /etc/cups/cups-browsed.conf ]]; then
     install -d /etc/cups
-    cp -f /usr/share/omarchy/etc-overrides/cups-cups-browsed.conf /etc/cups/cups-browsed.conf
+    cp -f /usr/share/sigmaos/etc-overrides/cups-cups-browsed.conf /etc/cups/cups-browsed.conf
   fi
-  cp -f /usr/share/omarchy/etc-overrides/plymouth-plymouthd.conf /etc/plymouth/plymouthd.conf
-  cp -f /usr/share/omarchy/etc-overrides/dot.bashrc              /etc/skel/.bashrc
+  cp -f /usr/share/sigmaos/etc-overrides/plymouth-plymouthd.conf /etc/plymouth/plymouthd.conf
+  cp -f /usr/share/sigmaos/etc-overrides/dot.bashrc              /etc/skel/.bashrc
   chmod 0644 /etc/security/faillock.conf /etc/nsswitch.conf \
              /etc/plymouth/plymouthd.conf /etc/skel/.bashrc
   if [[ -f /etc/cups/cups-browsed.conf ]]; then
@@ -125,7 +125,7 @@ post_install() {
   # Recover the grant lifecycle before optional configuration work, so a
   # later override failure cannot strand the machine-wide blocker.
   _passwordless_package_transition installed || {
-    echo "ERROR: Temporary Omarchy sudo grants remain or their boot cleanup is missing; passwordless sudo stays disabled until this package installs cleanly." >&2
+    echo "ERROR: Temporary SigmaOS sudo grants remain or their boot cleanup is missing; passwordless sudo stays disabled until this package installs cleanly." >&2
     status=1
   }
   _etc_overrides_apply || status=1
@@ -138,7 +138,7 @@ post_upgrade() {
 
 post_remove() {
   _passwordless_package_transition removed || {
-    echo "ERROR: Temporary Omarchy sudo grants could not be removed. Administrator cleanup is required." >&2
+    echo "ERROR: Temporary SigmaOS sudo grants could not be removed. Administrator cleanup is required." >&2
     return 1
   }
 }

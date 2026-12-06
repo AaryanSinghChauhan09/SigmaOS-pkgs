@@ -9,7 +9,7 @@
 #     [--inventory FILE] [--record FILE]
 #
 # The channel's database before the write and as the write would leave it
-# come as package databases (omarchy.db.tar.zst, or the directory it unpacks
+# come as package databases (sigmaos.db.tar.zst, or the directory it unpacks
 # to), or as the package files a publish adds to the channel's current
 # database (--add; --remote pulls that database, as publish-artifact does).
 #
@@ -46,7 +46,7 @@ source "$BUILD_ROOT/helpers/paths.sh"
 source "$BUILD_ROOT/helpers/package-metadata.sh"
 
 INVENTORY=$BUILD_ROOT/release/mac-inventory.txt
-PREFIX=${OMARCHY_PUBLISH_PREFIX:-}
+PREFIX=${SIGMAOS_PUBLISH_PREFIX:-}
 RECORD=/dev/null
 BEFORE="" AFTER="" REMOTE="" ADD=() ADDING=false SLOTS=""
 while [[ $# -gt 0 ]]; do
@@ -112,8 +112,8 @@ if [[ -n $REMOTE ]]; then
   dir="$REMOTE/${PREFIX:+$PREFIX/}$CHANNEL/$ARCH"
   # An unreadable channel is not an empty one: it would hide the Mac set.
   listing=$(rclone lsf "$dir/" --s3-no-head) || usage "Cannot list $dir"
-  if grep -qx 'omarchy.db.tar.zst' <<<"$listing"; then
-    rclone copyto "$dir/omarchy.db.tar.zst" "$WORK/before.db.tar.zst" --s3-no-head
+  if grep -qx 'sigmaos.db.tar.zst' <<<"$listing"; then
+    rclone copyto "$dir/sigmaos.db.tar.zst" "$WORK/before.db.tar.zst" --s3-no-head
     BEFORE=$WORK/before.db.tar.zst
   fi
 fi

@@ -7,7 +7,7 @@
 # /proc/self/exe -- so the whole tree lands under /usr/lib/cua-driver with a
 # /usr/bin symlink. Upstream updates are held ("sync": false): Omarchy bumps
 # the version and checksums below by hand, from the release's checksums.txt.
-# .omarchy/upstream.sh still selects releases for when the hold lifts.
+# .sigmaos/upstream.sh still selects releases for when the hold lifts.
 #
 # The binary carries its own updater: `cua-driver update --apply` pipes the
 # vendor installer into bash, which would install a second copy under

@@ -1,9 +1,9 @@
-# Maintainer: omarchy-mac
+# Maintainer: sigmaos-mac
 # Contributor: Burgess Leo (AUR zed-bin)
 #
 # Zed for aarch64, repacked from the official vendor release.
 # Keep the canonical name used by Omarchy and Arch's x86_64 package.
-# Adapted from omarchy-mac/omarchy-pkgs-aarch64 PR #25.
+# Adapted from sigmaos-mac/sigmaos-pkgs-aarch64 PR #25.
 
 pkgname=zed
 pkgver=1.29.3

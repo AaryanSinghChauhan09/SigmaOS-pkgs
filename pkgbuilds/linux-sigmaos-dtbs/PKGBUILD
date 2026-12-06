@@ -1,10 +1,10 @@
 # Maintainer: The Omarchy Authors
 
 # The Snapdragon laptops' device trees and the hardware IDs systemd-stub picks
-# them by. The trees build from the sources linux-omarchy-headers ships, with
+# them by. The trees build from the sources linux-sigmaos-headers ships, with
 # its dtc, so a new laptop's tree ships without a kernel build.
-pkgname=linux-omarchy-dtbs
-_kernel=linux-omarchy
+pkgname=linux-sigmaos-dtbs
+_kernel=linux-sigmaos
 # The oldest kernel that has every driver these trees name. The Galaxy Book6
 # Edge's drive needs the UFS PHY support that came with 7.3-73.
 _kernel_min=7.3-73
@@ -368,7 +368,7 @@ package() {
   # The trees go into a UKI one PE section each, more than Arch Linux ARM's
   # systemd stub has header room for, so the stub that holds them all comes
   # in the same transaction, before any boot image is built with them.
-  depends=("$_kernel>=$needs" 'systemd-stub-omarchy')
+  depends=("$_kernel>=$needs" 'systemd-stub-sigmaos')
 
   # Under the kernel's name, so no file is shared with another kernel's trees.
   install -Dm644 -t "$pkgdir/boot/dtbs/$_kernel/qcom" dtbs/*.dtb

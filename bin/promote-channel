@@ -46,15 +46,15 @@
 # slot shape. --dry-run stops after the plan and the check.
 #
 # The remote is an rclone remote (REMOTE, default the production one);
-# OMARCHY_PUBLISH_PREFIX can point a proof run at a scratch prefix.
+# SIGMAOS_PUBLISH_PREFIX can point a proof run at a scratch prefix.
 set -euo pipefail
 BUILD_ROOT=$(realpath "${BASH_SOURCE[0]%/*}/..")
 source "$BUILD_ROOT/helpers/message-helpers.sh"
 source "$BUILD_ROOT/helpers/paths.sh"
 source "$BUILD_ROOT/helpers/package-metadata.sh"
 
-REMOTE=${REMOTE:-pkgs.omarchy.org:omarchy-pkgs}
-PREFIX=${OMARCHY_PUBLISH_PREFIX:-}
+REMOTE=${REMOTE:-pkgs.sigmaos.org:sigmaos-pkgs}
+PREFIX=${SIGMAOS_PUBLISH_PREFIX:-}
 DRY_RUN=false
 FAST_RING=false
 RECORD=/dev/null
@@ -104,11 +104,11 @@ read_db() { # read_db <remote dir> <out.tsv>
   # List first, then match: under pipefail, grep -q leaving early would
   # SIGPIPE a remote listing still streaming in and read as "no database".
   listing=$(rclone lsf "$dir/" --s3-no-head 2>/dev/null || true)
-  if ! grep -qx 'omarchy.db.tar.zst' <<<"$listing"; then
+  if ! grep -qx 'sigmaos.db.tar.zst' <<<"$listing"; then
     : > "$out"
     return 1
   fi
-  rclone copyto "$dir/omarchy.db.tar.zst" "$db" --s3-no-head
+  rclone copyto "$dir/sigmaos.db.tar.zst" "$db" --s3-no-head
   mkdir -p "$db.d"
   bsdtar -xf "$db" -C "$db.d" --include '*/desc'
   # One desc per entry; a new file starts a new record.

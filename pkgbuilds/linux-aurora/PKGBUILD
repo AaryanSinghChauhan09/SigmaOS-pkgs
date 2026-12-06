@@ -40,7 +40,7 @@ _kernelname=${pkgbase#linux}
 _desc="AArch64 Apple Silicon (Aurora kernel)"
 pkgver="${_auroraver}.aurora${_aurorarel}"
 arch=('aarch64')
-groups=('omarchy-platform-apple-silicon')
+groups=('sigmaos-platform-apple-silicon')
 url="https://github.com/omacom/linux-aurora"
 license=('GPL2')
 
@@ -117,7 +117,7 @@ prepare() {
   # pcie-apple-piodma-diag.c acquires the kernel kexec blocker before Neo radio
   # admission retains DMA/firmware ownership. Both kexec
   # load APIs and execution reject while that blocker is held.
-  # Keep config's -ARCH suffix: omarchy-mac-boot and update-m1n1 discover
+  # Keep config's -ARCH suffix: sigmaos-mac-boot and update-m1n1 discover
   # device trees under /lib/modules/*-ARCH.
   source ../configure.sh
   configure_kernel "$PWD/.." "$PWD/build/base" || return
@@ -133,7 +133,7 @@ build() {
   echo "Building base..."
   export LLVM="${AURORA_LLVM:-/usr/lib/llvm18/bin/}" RUSTUP_TOOLCHAIN=1.85.0
   export AURORA_BINDGEN_REAL="$srcdir/private-bindgen/rust-bindgen-0.73.2/target/release/bindgen"
-  _make O="$PWD/build/base" -j"${OMARCHY_BUILD_JOBS:-10}" Image modules dtbs
+  _make O="$PWD/build/base" -j"${SIGMAOS_BUILD_JOBS:-10}" Image modules dtbs
 }
 
 check() {

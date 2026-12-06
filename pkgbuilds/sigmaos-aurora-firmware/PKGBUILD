@@ -1,9 +1,9 @@
-pkgname=omarchy-aurora-firmware
+pkgname=sigmaos-aurora-firmware
 pkgver=20261014
 pkgrel=7
 pkgdesc='Order Apple peripheral admission after device firmware extraction'
 arch=('aarch64')
-groups=('omarchy-platform-apple-silicon')
+groups=('sigmaos-platform-apple-silicon')
 license=('MIT')
 backup=('etc/mkinitcpio.conf.d/95-aurora-vendor-order.conf')
 url='https://github.com/aurora-silicon/omarchy-mac'
@@ -24,15 +24,15 @@ sha256sums=('976e0a2f6be5cca72fde400f91ccdd2df63efcf5cf3fd11dbc3da6d47354a0e5'
             '3b994ae27fd1a14ccd569cfc103b205807fe262fe2487446de02d870455e1ec8')
 package() {
   # These services run on the target system; packaging only installs files.
-  depends=('bash' 'iw' 'kmod' 'omarchy-mac-boot' 'wireless-regdb' 'linux-aurora>=7.1.12.aurora5')
+  depends=('bash' 'iw' 'kmod' 'sigmaos-mac-boot' 'wireless-regdb' 'linux-aurora>=7.1.12.aurora5')
   install -Dm644 aurora-firmware-order.conf "$pkgdir/usr/lib/modprobe.d/aurora-firmware-order.conf"
-  install -Dm755 aurora-peripheral-firmware.sh "$pkgdir/usr/lib/omarchy/initcpio/aurora-peripheral-firmware.sh"
+  install -Dm755 aurora-peripheral-firmware.sh "$pkgdir/usr/lib/sigmaos/initcpio/aurora-peripheral-firmware.sh"
   install -Dm644 aurora-peripheral-firmware.service "$pkgdir/usr/lib/systemd/system/aurora-peripheral-firmware.service"
   install -Dm755 aurora-vendor-order.install "$pkgdir/usr/lib/initcpio/install/aurora-vendor-order"
   install -Dm644 95-aurora-vendor-order.conf "$pkgdir/etc/mkinitcpio.conf.d/95-aurora-vendor-order.conf"
-  install -Dm644 aurora-vendor-order-cryptsetup.conf "$pkgdir/usr/lib/omarchy/initcpio/aurora-vendor-order-cryptsetup.conf"
-  install -Dm644 20-aurora-vendor-order.conf "$pkgdir/usr/lib/systemd/system/omarchy-vendor-firmware.service.d/20-aurora-vendor-order.conf"
-  install -Dm755 aurora-regdom-fallback "$pkgdir/usr/lib/omarchy/aurora-regdom-fallback"
+  install -Dm644 aurora-vendor-order-cryptsetup.conf "$pkgdir/usr/lib/sigmaos/initcpio/aurora-vendor-order-cryptsetup.conf"
+  install -Dm644 20-aurora-vendor-order.conf "$pkgdir/usr/lib/systemd/system/sigmaos-vendor-firmware.service.d/20-aurora-vendor-order.conf"
+  install -Dm755 aurora-regdom-fallback "$pkgdir/usr/lib/sigmaos/aurora-regdom-fallback"
   install -Dm644 aurora-regdom-fallback.service "$pkgdir/usr/lib/systemd/system/aurora-regdom-fallback.service"
   install -Dm644 86-aurora-regdom-fallback.rules "$pkgdir/usr/lib/udev/rules.d/86-aurora-regdom-fallback.rules"
 }

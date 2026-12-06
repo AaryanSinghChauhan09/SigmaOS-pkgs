@@ -18,11 +18,11 @@
 #
 # Prints one RETIRE_<CHANNEL>_<ARCH>="<pkgbase...>" line per channel and
 # architecture, for $GITHUB_ENV; refusals go to stderr as GitHub errors.
-# OMARCHY_PKGBUILDS names another recipe directory (tests).
+# SIGMAOS_PKGBUILDS names another recipe directory (tests).
 set -euo pipefail
 ROOT=$(realpath "${BASH_SOURCE[0]%/*}/..")
 source "$ROOT/helpers/package-metadata.sh"
-PKGBUILDS_DIR=${OMARCHY_PKGBUILDS:-$ROOT/pkgbuilds}
+PKGBUILDS_DIR=${SIGMAOS_PKGBUILDS:-$ROOT/pkgbuilds}
 ARCHES=(x86_64 aarch64)
 
 channels=""
@@ -39,7 +39,7 @@ done
 # PKGBUILD that fails to source is an error rather than its directory's name:
 # a recipe missing from the lookup would read as gone and be retired.
 recipe_pkgbase() { # recipe_pkgbase <pkgdir> <arch>
-  (cd "$1" && env -u OMARCHY_SRC CARCH="$2" bash -c '
+  (cd "$1" && env -u SIGMAOS_SRC CARCH="$2" bash -c '
     source PKGBUILD >/dev/null 2>&1 || exit 1
     base=${pkgbase:-${pkgname[0]:-}}
     [[ -n $base ]] && printf "%s\n" "$base"

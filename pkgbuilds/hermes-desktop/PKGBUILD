@@ -51,7 +51,7 @@ depends=(
   'xdg-utils'
 )
 
-optdepends=('omarchy: sets up the user installation for in-app updates')
+optdepends=('sigmaos: sets up the user installation for in-app updates')
 
 # The build runs the repo's own npm workspace install, which fetches Electron
 # and rebuilds node-pty against it.
@@ -64,7 +64,7 @@ options=('!strip' '!debug')
 # first-launch bootstrap to a Hermes commit, and resolves it from $GITHUB_SHA
 # before falling back to `git rev-parse`. That fallback is wrong here: makepkg
 # builds inside this repository, so git ascends out of srcdir and stamps the
-# app with an omarchy-pkgs commit that means nothing upstream.
+# app with an sigmaos-pkgs commit that means nothing upstream.
 _commit=2237be355906fbe6065ce1815711eee52b2d646e
 
 _srcdir="hermes-agent-${pkgver}"

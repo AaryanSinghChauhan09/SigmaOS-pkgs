@@ -415,12 +415,12 @@ package() {
     # Omarchy Settings plugin (new in 1.2.1), in the versioned layout every
     # voxtype package shares: io.voxtype.settings/<version>/Panel.qml, so each
     # upgrade gives the shell a new entry URL. Staged by the same script as the
-    # deb and rpm. Users link it with `voxtype setup omarchy`, and the daemon
+    # deb and rpm. Users link it with `voxtype setup sigmaos`, and the daemon
     # links it when it starts; this hook never touches a home directory.
-    bash "$srcdir/voxtype-$pkgver/scripts/stage-omarchy-plugin.sh" \
-        "$srcdir/voxtype-$pkgver/omarchy-plugin" \
-        "$pkgdir/usr/share/voxtype/omarchy-plugin"
-    local _plugin="$pkgdir/usr/share/voxtype/omarchy-plugin/io.voxtype.settings"
+    bash "$srcdir/voxtype-$pkgver/scripts/stage-sigmaos-plugin.sh" \
+        "$srcdir/voxtype-$pkgver/sigmaos-plugin" \
+        "$pkgdir/usr/share/voxtype/sigmaos-plugin"
+    local _plugin="$pkgdir/usr/share/voxtype/sigmaos-plugin/io.voxtype.settings"
     if [[ ! -f $_plugin/$pkgver/Panel.qml ]] ||
         ! grep -q "\"version\"[[:space:]]*:[[:space:]]*\"$pkgver\"" "$_plugin/manifest.json"; then
         printf '==> ERROR: the Omarchy plugin manifest does not match version %s\n' "$pkgver" >&2

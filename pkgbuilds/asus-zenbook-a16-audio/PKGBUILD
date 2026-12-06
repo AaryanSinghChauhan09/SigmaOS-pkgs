@@ -20,7 +20,7 @@ pkgrel=2
 pkgdesc='Speaker and microphone topology and UCM profile for the ASUS Zenbook A16 (UX3607OA)'
 arch=('aarch64')
 # Qualcomm-only: the pacman platform guard keeps it off other hardware.
-groups=('omarchy-platform-qualcomm')
+groups=('sigmaos-platform-qualcomm')
 url="https://github.com/omacom/omarchy-pkgs"
 license=('MIT')
 # Unversioned here: the build installs these from the published repository,

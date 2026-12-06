@@ -1,9 +1,9 @@
 #!/bin/bash
-# Omarchy's pacman.conf lists [omarchy] above [core], [extra] and [multilib], and
+# Omarchy's pacman.conf lists [sigmaos] above [core], [extra] and [multilib], and
 # pacman takes the first repository carrying a name without comparing versions
 # across the rest. So a package here that falls behind Arch is not dead weight:
 # -Syu stops offering the newer official build, and the -Syyuu in
-# omarchy-refresh-pacman downgrades to ours. Publishing a name Arch also ships is
+# sigmaos-refresh-pacman downgrades to ours. Publishing a name Arch also ships is
 # a promise to stay ahead of it.
 #
 # Arch's repositories in the container are x86_64, so only recipes that build for

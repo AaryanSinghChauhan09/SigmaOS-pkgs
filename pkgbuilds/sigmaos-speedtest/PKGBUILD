@@ -1,32 +1,32 @@
 # Maintainer: Emir Beganovic <emir@omarchy.org>
 
-pkgname=omarchy-speedtest
-pkgver=0.2.2
+pkgname=sigmaos-speedtest
+pkgver=0.1.0
 pkgrel=1
-pkgdesc="Omarchy's network speed test client"
+pkgdesc="SigmaOS network speed test client"
 arch=('x86_64' 'aarch64')
-url='https://github.com/omacom/omarchy-speedtest'
-license=('MIT')
-options=('!debug')
+url='https://github.com/AaryanSinghChauhan09/SigmaOS-speedtest'
+license=('GPL-3.0-or-later')
 depends=('glibc')
-makedepends=('go')
-source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('912b73316e8de48d59bc7f3a4c8562591cbbe08f29c000a48d15bd503829df67')
+makedepends=('cargo' 'git')
+# An exact SigmaOS-speedtest main commit, never a branch.
+_commit=0f1a8c809b54699d0ce1d36463b47e28e1d27d57
+source=("sigmaos-speedtest::git+https://github.com/AaryanSinghChauhan09/SigmaOS-speedtest.git#commit=${_commit}")
+sha256sums=('SKIP')
 
 build() {
-  cd "$pkgname-$pkgver"
-  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
-  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
-  go build -ldflags "-linkmode external -extldflags \"$LDFLAGS\" -X main.version=$pkgver" -o omarchy-speedtest .
+  cd "$srcdir/sigmaos-speedtest"
+  cargo build --release --locked
 }
 
 check() {
-  cd "$pkgname-$pkgver"
-  go test ./...
+  cd "$srcdir/sigmaos-speedtest"
+  cargo test --release --locked
 }
 
 package() {
-  cd "$pkgname-$pkgver"
-  install -Dm755 omarchy-speedtest "$pkgdir/usr/lib/omarchy/speedtest"
+  cd "$srcdir/sigmaos-speedtest"
+  # sigmaos-network-speedtest invokes the client at this path.
+  install -Dm755 target/release/sigmaos-speedtest "$pkgdir/usr/lib/sigmaos/speedtest"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

@@ -1,5 +1,5 @@
 # Maintainer: Ryan Hughes <ryan@omarchy.org>
-# Release versioning convention (do not "fix" this; enforced by bin/omarchy-pkgs release):
+# Release versioning convention (do not "fix" this; enforced by bin/sigmaos-pkgs release):
 #  - Pre-releases use the ATTACHED form pkgver=X.Y.ZrcN — NO separator. pacman's
 #    vercmp orders 4.0.0rc1 < 4.0.0rc2 < 4.0.0, but 4.0.0.rc1 and 4.0.0_rc1
 #    both sort AFTER 4.0.0 and would strand users on the pre-release.
@@ -7,35 +7,34 @@
 #    repackage the same source.
 #  - epoch is a manual escape hatch decided by a human; tooling never sets it.
 #  - _commit is the single source of truth for what gets built. _tag is
-#    provenance only (empty when cut from a bare commit). omarchy and
-#    omarchy-settings must always carry identical _tag/_commit/pkgver/sha256sums.
-pkgname='omarchy'
-_tag='v4.5.0'
-_commit='a948d8a6871f446b335258c827648ac5f4e9428b'
-pkgver=4.5.0
-pkgrel=2
-pkgdesc='Beautiful, modern, and opinionated Arch Linux by DHH'
+#    provenance only (empty when cut from a bare commit). sigmaos and
+#    sigmaos-settings must always carry identical _tag/_commit/pkgver/sha256sums.
+pkgname='sigmaos'
+_commit='6eec8217e70bfb5a4962c6e8fc4b6364bb498e0e'
+pkgver=4.0.0.alpha
+pkgrel=1
+pkgdesc='Beautiful, modern, and opinionated Arch Linux — SigmaOS'
 # The payload is architecture-independent, but the dependency set is not: the
 # boot stack differs per architecture (see depends_x86_64 / depends_aarch64),
 # and makepkg only honours arch-suffixed arrays on arch-specific packages.
 arch=('x86_64' 'aarch64')
-url='https://github.com/omacom/omarchy'
+url='https://github.com/AaryanSinghChauhan09/SigmaOS-userland'
 license=('MIT')
-conflicts=('omarchy-dev')
+conflicts=('sigmaos-dev')
 # Hard depends: only packages whose removal would brick the desktop. The ISO
-# pacstraps the full default install set from install/omarchy-base.packages.
+# pacstraps the full default install set from install/sigmaos-base.packages.
 depends=(
-  # Omarchy meta
+  # SigmaOS meta
   'sigmaos-keyring'
   # The theme intro videos ship on their own, so this package stays small. The
-  # minimum version carries the intros that the omarchy migration stages.
-  'omarchy-themes-intros>=2026.11.18'
-  # Exact-version pin: omarchy-settings-dev `provides=omarchy-settings`
+  # minimum version carries the intros that the sigmaos migration stages.
+  'sigmaos-themes-intros>=2026.11.18'
+  # Exact-version pin: sigmaos-settings-dev `provides=sigmaos-settings`
   # (unversioned), and an unversioned dependency here would let the dev
   # package satisfy it, leaving a mixed dev/stable install. A versioned
-  # dependency can only be satisfied by the real omarchy-settings built
+  # dependency can only be satisfied by the real sigmaos-settings built
   # from the same _commit, and forces the pair to upgrade together.
-  "omarchy-settings=${pkgver}"
+  "sigmaos-settings=${pkgver}"
 
   # Wayland / Hyprland core
   'hyprland'
@@ -49,12 +48,12 @@ depends=(
   'pipewire'
   'gnome-keyring'
 
-  # Required by omarchy-* scripts and omarchy-shell
+  # Required by sigmaos-* scripts and sigmaos-shell
   'gum'
   'jq'
   'git'
-  'perl' # /usr/bin/omarchy-shell invokes perl directly
-  'omarchy-speedtest' # omarchy-network-speedtest runs its client
+  'perl' # /usr/bin/sigmaos-shell invokes perl directly
+  'sigmaos-speedtest' # sigmaos-network-speedtest runs its client
 
   # Update availability checks (checkupdates from pacman-contrib uses fakeroot)
   'fakeroot'
@@ -64,10 +63,10 @@ depends=(
   'ttf-jetbrains-mono-nerd-basic'
 )
 
-# Bootloader stack. Lives here rather than on omarchy-settings because
-# omarchy-settings is also installed into the live ISO env (for plymouth
+# Bootloader stack. Lives here rather than on sigmaos-settings because
+# sigmaos-settings is also installed into the live ISO env (for plymouth
 # / /etc/skel seeding), where the limine-mkinitcpio-hook would fail with
-# 'Cannot detect an ESP path' inside the chroot. The omarchy-settings
+# 'Cannot detect an ESP path' inside the chroot. The sigmaos-settings
 # config drop-ins under /etc/mkinitcpio.conf.d/, /etc/limine-entry-tool.d/,
 # and /etc/snapper/config-templates/ only do anything when these are
 # installed alongside.
@@ -80,7 +79,7 @@ depends_x86_64=(
 
 # Apple Silicon boots through m1n1 + GRUB from the Asahi packages and keeps
 # Arch Linux ARM's kernel and boot layout, so the Limine/Snapper stack does not
-# apply. Only Apple Silicon's Broadcom Wi-Fi needs iwd, and omarchy-mac depends
+# apply. Only Apple Silicon's Broadcom Wi-Fi needs iwd, and sigmaos-mac depends
 # on it. Elsewhere the package only renames the Wi-Fi interface to wlan0
 # (80-iwd.link), and a saved connection tied to the old name stops connecting.
 depends_aarch64=(
@@ -91,113 +90,133 @@ makedepends=(
   'git'
 )
 
-# Source: the pinned release commit; set OMARCHY_SRC=/path/to/checkout to
-# build from a local source tree instead (mirrors omarchy-zsh/omarchy-fish DX).
-if [[ -n "${OMARCHY_SRC:-}" ]]; then
+# Source: the pinned release commit; set SIGMAOS_SRC=/path/to/checkout to
+# build from a local source tree instead (mirrors sigmaos-zsh/sigmaos-fish DX).
+if [[ -n "${SIGMAOS_SRC:-${SIGMAOS_SRC:-}}" ]]; then
   source=()
   sha256sums=()
 else
-  source=("omarchy::git+https://github.com/omacom/omarchy.git#commit=${_commit}")
-  sha256sums=('bf3220fcc7b9d883a86f1c59efd79ce675fe137cdbb1324e9785c3cc45d01de7')
+  source=("sigmaos::git+https://github.com/AaryanSinghChauhan09/SigmaOS-userland.git#commit=${_commit}")
+  sha256sums=('SKIP')
 fi
 
 prepare() {
-  if [[ -n "${OMARCHY_SRC:-}" ]]; then
-    rm -rf "$srcdir/omarchy"
-    mkdir -p "$srcdir/omarchy"
-    cp -a "${OMARCHY_SRC}/." "$srcdir/omarchy/"
+  if [[ -n "${SIGMAOS_SRC:-${SIGMAOS_SRC:-}}" ]]; then
+    rm -rf "$srcdir/sigmaos"
+    mkdir -p "$srcdir/sigmaos"
+    cp -a "${SIGMAOS_SRC:-${SIGMAOS_SRC}}/." "$srcdir/sigmaos/"
   fi
 }
 
+
+# Sources pinned before the SigmaOS rename still carry omarchy-* file and
+# directory names; the rename made them sigmaos-*. Move each omarchy-named
+# entry to its sigmaos name (unless the sigmaos name already exists) so
+# package() has exactly one naming convention to install from.
+_normalize_source_names() {
+  local old new changed=1
+  # Re-scan until stable: renaming a parent directory changes the paths of
+  # omarchy-named entries below it, which earlier find output cannot know.
+  while (( changed )); do
+    changed=0
+    while IFS= read -r -d '' old; do
+      new=${old//omarchy/sigmaos}
+      [[ $new == "$old" || -e $new || -L $new ]] && continue
+      mv -- "$old" "$new" && changed=1
+    done < <(find . -name .git -prune -o -name '*omarchy*' -print0)
+  done
+}
+
 package() {
-  cd "$srcdir/omarchy"
+  cd "$srcdir/sigmaos"
+  _normalize_source_names
 
   # Sources with the grant revocation hook move the temporary passwordless
-  # sudo command and its library to omarchy-settings. Conditional until no
+  # sudo command and its library to sigmaos-settings. Conditional until no
   # pinned source predates them.
   local settings_owns_sudo_grants=0
-  if [[ -f default/libalpm/hooks/05-omarchy-passwordless-revoke.hook ]]; then
+  if [[ -f default/libalpm/hooks/05-sigmaos-passwordless-revoke.hook ]]; then
     settings_owns_sudo_grants=1
-    # omarchy-update cannot start without the library settings now ships. Set
+    # sigmaos-update cannot start without the library settings now ships. Set
     # here, not above: makepkg checks only the top-level depends before
     # building, against a repository that may not publish that settings yet.
-    depends+=('omarchy-security-functions')
+    depends+=('sigmaos-security-functions')
   fi
 
   # Runtime binaries — ship everything in bin/ except the debug helpers
-  # that ship from omarchy-settings (needed before omarchy is installed,
+  # that ship from sigmaos-settings (needed before sigmaos is installed,
   # e.g. on the ISO live env), and the sudo grant helpers settings owns.
-  install -d "$pkgdir/usr/bin" "$pkgdir/usr/share/omarchy/bin"
+  install -d "$pkgdir/usr/bin" "$pkgdir/usr/share/sigmaos/bin"
   for bin in bin/*; do
     [[ -f $bin ]] || continue
     local base
     base=$(basename "$bin")
     case "$base" in
-      omarchy-debug|omarchy-debug-idle|omarchy-upload-log)
+      sigmaos-debug|sigmaos-debug-idle|sigmaos-upload-log)
         continue
         ;;
-      omarchy-sudo-passwordless|omarchy-security-functions)
+      sigmaos-sudo-passwordless|sigmaos-security-functions)
         if (( settings_owns_sudo_grants )); then
           continue
         fi
         ;;
     esac
     install -Dm755 "$bin" "$pkgdir/usr/bin/$base"
-    ln -s "/usr/bin/$base" "$pkgdir/usr/share/omarchy/bin/$base"
+    ln -s "/usr/bin/$base" "$pkgdir/usr/share/sigmaos/bin/$base"
   done
 
-  install -d "$pkgdir/usr/share/omarchy"
+  install -d "$pkgdir/usr/share/sigmaos"
 
-  # Guard direct pacman upgrades from bypassing the Omarchy update pipeline,
+  # Guard direct pacman upgrades from bypassing the SigmaOS update pipeline,
   # and pause Hyprland live config reloads while settings files are replaced.
   # Ship hooks with their Exec targets so package skew cannot leave a broken
   # hook pointing at a missing binary.
-  install -Dm644 default/libalpm/hooks/00-omarchy-update-guard.hook "$pkgdir/usr/share/libalpm/hooks/00-omarchy-update-guard.hook"
-  install -Dm644 default/libalpm/hooks/10-omarchy-hyprland-reload-pause.hook "$pkgdir/usr/share/libalpm/hooks/10-omarchy-hyprland-reload-pause.hook"
-  install -Dm644 default/libalpm/hooks/90-omarchy-hyprland-reload-resume.hook "$pkgdir/usr/share/libalpm/hooks/90-omarchy-hyprland-reload-resume.hook"
+  install -Dm644 default/libalpm/hooks/00-sigmaos-update-guard.hook "$pkgdir/usr/share/libalpm/hooks/00-sigmaos-update-guard.hook"
+  install -Dm644 default/libalpm/hooks/10-sigmaos-hyprland-reload-pause.hook "$pkgdir/usr/share/libalpm/hooks/10-sigmaos-hyprland-reload-pause.hook"
+  install -Dm644 default/libalpm/hooks/90-sigmaos-hyprland-reload-resume.hook "$pkgdir/usr/share/libalpm/hooks/90-sigmaos-hyprland-reload-resume.hook"
   # Sources with the setuid hook drop the setuid bits Arch ships on mount.cifs
   # and ksu after every transaction that restores them.
-  if [[ -f default/libalpm/hooks/95-omarchy-strip-setuid.hook ]]; then
-    install -Dm644 default/libalpm/hooks/95-omarchy-strip-setuid.hook "$pkgdir/usr/share/libalpm/hooks/95-omarchy-strip-setuid.hook"
+  if [[ -f default/libalpm/hooks/95-sigmaos-strip-setuid.hook ]]; then
+    install -Dm644 default/libalpm/hooks/95-sigmaos-strip-setuid.hook "$pkgdir/usr/share/libalpm/hooks/95-sigmaos-strip-setuid.hook"
   fi
   # Sources with per-person blocked apps re-deny them after every transaction,
   # since an upgrade replaces a program and its ACL with it.
-  if [[ -f default/libalpm/hooks/95-omarchy-blocked-apps.hook ]]; then
-    install -Dm644 default/libalpm/hooks/95-omarchy-blocked-apps.hook "$pkgdir/usr/share/libalpm/hooks/95-omarchy-blocked-apps.hook"
+  if [[ -f default/libalpm/hooks/95-sigmaos-blocked-apps.hook ]]; then
+    install -Dm644 default/libalpm/hooks/95-sigmaos-blocked-apps.hook "$pkgdir/usr/share/libalpm/hooks/95-sigmaos-blocked-apps.hook"
   fi
 
   # Target-side setup scripts and package lists used by ISO finalization,
   # first login, future users, migrations, and reinstall/reset commands.
-  cp -a install "$pkgdir/usr/share/omarchy/"
+  cp -a install "$pkgdir/usr/share/sigmaos/"
 
   # Theme bundles for theme switching.
-  cp -a themes "$pkgdir/usr/share/omarchy/"
-  # Their intro videos and loops ship from omarchy-themes-intros and
-  # omarchy-themes-loops, into these same directories, so they are not
+  cp -a themes "$pkgdir/usr/share/sigmaos/"
+  # Their intro videos and loops ship from sigmaos-themes-intros and
+  # sigmaos-themes-loops, into these same directories, so they are not
   # downloaded again with every rebuild and no file belongs to two packages.
-  rm -rf "$pkgdir"/usr/share/omarchy/themes/*/backgrounds/{intros,loops}
+  rm -rf "$pkgdir"/usr/share/sigmaos/themes/*/backgrounds/{intros,loops}
 
   # Icon sets for the app launcher and dock, picked apart from the theme. A
   # source from before icon sets has no such tree.
   if [[ -d icons ]]; then
-    cp -a icons "$pkgdir/usr/share/omarchy/"
+    cp -a icons "$pkgdir/usr/share/sigmaos/"
   fi
 
   # Versioned migrations runner reads from this tree.
-  cp -a migrations "$pkgdir/usr/share/omarchy/"
+  cp -a migrations "$pkgdir/usr/share/sigmaos/"
 
   # Fresh users created after install are already on the package layout in this
   # build, so seed migration markers through /etc/skel. Existing users keep
   # their own state and still run pending migrations on update.
   if compgen -G 'migrations/*.sh' >/dev/null; then
-    install -d "$pkgdir/etc/skel/.local/state/omarchy/migrations"
+    install -d "$pkgdir/etc/skel/.local/state/sigmaos/migrations"
     for migration in migrations/*.sh; do
-      touch "$pkgdir/etc/skel/.local/state/omarchy/migrations/$(basename "$migration")"
+      touch "$pkgdir/etc/skel/.local/state/sigmaos/migrations/$(basename "$migration")"
     done
   fi
   # Quickshell desktop shell tree.
-  cp -a shell "$pkgdir/usr/share/omarchy/"
+  cp -a shell "$pkgdir/usr/share/sigmaos/"
 
   # Runtime version file.
-  install -Dm644 version "$pkgdir/usr/share/omarchy/version"
+  install -Dm644 version "$pkgdir/usr/share/sigmaos/version"
 }

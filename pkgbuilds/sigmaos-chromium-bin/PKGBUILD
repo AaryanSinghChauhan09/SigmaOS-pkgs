@@ -1,6 +1,6 @@
 # Maintainer: Helmut Januschka <helmut@januschka.com>
 
-pkgname=omarchy-chromium-bin
+pkgname=sigmaos-chromium-bin
 pkgver=148.0.7778.96
 pkgrel=22
 _build=21
@@ -12,7 +12,7 @@ depends=('gtk3' 'nss' 'alsa-lib' 'xdg-utils' 'libxss' 'libcups' 'libgcrypt'
          'ttf-liberation' 'systemd' 'dbus' 'libpulse' 'pciutils' 'libva'
          'libffi' 'desktop-file-utils' 'hicolor-icon-theme')
 provides=('chromium')
-conflicts=('chromium' 'omarchy-chromium')
+conflicts=('chromium' 'sigmaos-chromium')
 
 # Architecture-specific sources
 source_x86_64=("https://github.com/omacom-io/omarchy-chromium/releases/download/v${pkgver}-${_build}/omarchy-chromium-${pkgver}-${_build}-x86_64.pkg.tar.zst")
@@ -24,7 +24,7 @@ package() {
     cd "$srcdir"
     
     # Extract the package (filename varies by architecture)
-    tar -xf omarchy-chromium-${pkgver}-${_build}-${CARCH}.pkg.tar.zst
+    tar -xf sigmaos-chromium-${pkgver}-${_build}-${CARCH}.pkg.tar.zst
     
     # Copy everything to the target directory
     cp -r usr "$pkgdir/"

@@ -47,10 +47,10 @@ noextract=("superwhisper-$pkgver-$CARCH.tar.zst")
 prepare() {
   minisign -Vm "superwhisper-$pkgver-$CARCH.tar.zst" -x "superwhisper-$pkgver-$CARCH.tar.zst.minisig" -p linux-release.pub
   bsdtar -xf "superwhisper-$pkgver-$CARCH.tar.zst"
-  local bundle="superwhisper-omarchy-$CARCH-$_version"
+  local bundle="superwhisper-sigmaos-$CARCH-$_version"
   [[ $(< "$bundle/VERSION") == "$_version" ]] || return 1
   # Qt 6.12 adds a Color type that shadows Omarchy's palette singleton.
-  python - "superwhisper-omarchy-$CARCH-$_version/app/assets/omarchy-plugin/superwhisper-panel" <<'PYTHON'
+  python - "superwhisper-sigmaos-$CARCH-$_version/app/assets/sigmaos-plugin/superwhisper-panel" <<'PYTHON'
 from pathlib import Path
 import re
 import sys
@@ -71,11 +71,11 @@ PYTHON
 }
 
 package() {
-  local bundle="superwhisper-omarchy-$CARCH-$_version"
+  local bundle="superwhisper-sigmaos-$CARCH-$_version"
   install -dm755 "$pkgdir/opt/superwhisper"
   cp -a --no-preserve=ownership "$bundle/app/." "$pkgdir/opt/superwhisper/"
   # Omarchy owns its Dictation menu; omit the portable installer's menu writer.
-  rm -f "$pkgdir/opt/superwhisper/scripts/omarchy-menu-rows.py"
+  rm -f "$pkgdir/opt/superwhisper/scripts/sigmaos-menu-rows.py"
   install -Dm755 superwhisper "$pkgdir/usr/bin/superwhisper"
   install -Dm644 superwhisper.service "$pkgdir/usr/lib/systemd/user/superwhisper.service"
   install -Dm644 superwhisper.desktop "$pkgdir/usr/share/applications/superwhisper.desktop"

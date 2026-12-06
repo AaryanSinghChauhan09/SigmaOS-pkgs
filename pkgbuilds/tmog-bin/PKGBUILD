@@ -5,7 +5,7 @@
 # is 55 MB of bundled Qt -- the same binary, minus a second copy of what
 # Omarchy already installs.
 #
-# .omarchy/upstream.sh rewrites the pkgver and sha256 below when
+# .sigmaos/upstream.sh rewrites the pkgver and sha256 below when
 # the Linux x86_64 release manifest moves, taking the checksum from the .sha256
 # sidecar tmog.org publishes beside each versioned tarball.
 

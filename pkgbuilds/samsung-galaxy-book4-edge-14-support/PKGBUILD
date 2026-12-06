@@ -4,10 +4,10 @@
 #
 # Hardware support for the Samsung Galaxy Book4 Edge 14 (X1E-80-100) that no
 # upstream package carries yet. The battery, charger, USB-C ports, keyboard
-# backlight and fan come from linux-omarchy's EC and S2MM006 drivers; this
+# backlight and fan come from linux-sigmaos's EC and S2MM006 drivers; this
 # package has what stays in userspace:
 # - the keyboard's udev tags, so libinput opens it as a keyboard and not as a
-#   tablet pad (Jonny Heggheim's, github.com/hegjon/omarchy-galaxy-book4-edge);
+#   tablet pad (Jonny Heggheim's, github.com/hegjon/sigmaos-galaxy-book4-edge);
 # - a Bluetooth address, which the WCN7850's NVM doesn't have (his too);
 # - the name its tree gives the sound topology, for the CRD's, whose DAI links
 #   the card matches (Nicola Nicodemo's, github.com/n1c0la84/book4-edge-linux).
@@ -17,7 +17,7 @@ pkgrel=1
 pkgdesc="Hardware support for the Samsung Galaxy Book4 Edge 14 not yet carried upstream"
 arch=('aarch64')
 # Qualcomm-only: the pacman platform guard keeps it off other hardware.
-groups=('omarchy-platform-qualcomm')
+groups=('sigmaos-platform-qualcomm')
 url="https://github.com/omacom/omarchy-pkgs"
 license=('MIT')
 depends=('bash' 'bluez-utils' 'linux-firmware-qcom' 'systemd')

@@ -18,12 +18,12 @@ SELF_TEST=false
 OFFICIAL_REPOS=" core extra multilib core-debug extra-debug "
 
 # The published repositories are the floor a bumped pkgrel has to clear.
-PUBLISHED_BASE_URL="${OMARCHY_PUBLISHED_BASE_URL:-https://pkgs.omarchy.org}"
+PUBLISHED_BASE_URL="${SIGMAOS_PUBLISHED_BASE_URL:-https://pkgs.sigmaos.org}"
 PUBLISHED_MIRRORS=(edge stable)
 
 # The edge mirror of Arch Linux ARM the aarch64 builder resolves
 # (build/Dockerfile); override it only when the builder mirror changes.
-ALARM_BASE_URL="${OMARCHY_ALARM_BASE_URL:-https://arm-mirror.omarchy.org/aarch64}"
+ALARM_BASE_URL="${SIGMAOS_ALARM_BASE_URL:-https://arm-mirror.sigmaos.org/aarch64}"
 ALARM_REPOS=(core extra alarm aur)
 
 usage() {
@@ -33,7 +33,7 @@ Usage: $0 [PACKAGE...]
 Bump pkgrel for packages that have to be rebuilt when a dependency changes
 underneath them, rather than when their own source moves.
 
-A package opts in by naming those dependencies in .omarchy/package.json:
+A package opts in by naming those dependencies in .sigmaos/package.json:
 
   { "source": "aur", "sync": false, "rebuild_on": ["qt6-base"] }
 
@@ -199,7 +199,7 @@ load_published_versions() {
       db="$TEMP_DIR/published-$mirror-$arch.db.tar.zst"
 
       if ! curl -fsSL --max-time 120 -o "$db" \
-        "$PUBLISHED_BASE_URL/$mirror/$arch/omarchy.db.tar.zst" 2>/dev/null; then
+        "$PUBLISHED_BASE_URL/$mirror/$arch/sigmaos.db.tar.zst" 2>/dev/null; then
         print_warning "Could not read the published $mirror/$arch database; bumps are not checked against it this run"
         continue
       fi
@@ -241,7 +241,7 @@ published_version() {
 }
 
 # A trigger this repository builds for the architecture. The builder lists
-# [omarchy] ahead of the distribution repositories, so this recipe, not Arch or
+# [sigmaos] ahead of the distribution repositories, so this recipe, not Arch or
 # Arch Linux ARM, decides what a dependent links against.
 carried_trigger_dir() { # carried_trigger_dir <arch> <trigger>
   local pkgdir
@@ -498,7 +498,7 @@ sync_package() {
 
   local recorded
   if ! recorded=$(package_metadata_value "$package_dir" '.rebuilt_against' ""); then
-    print_error "  Could not read .omarchy/package.json for $package"
+    print_error "  Could not read .sigmaos/package.json for $package"
     ((++FAILED))
     return 0
   fi
@@ -536,7 +536,7 @@ sync_package() {
 
   # An AUR-synced package gets its PKGBUILD replaced wholesale on the next sync,
   # so the bump only survives as the dotted Omarchy suffix that sync-aur
-  # reapplies from .omarchy/package.json.
+  # reapplies from .sigmaos/package.json.
   local suffix=""
   if package_sync_enabled "$package_dir"; then
     if [[ "$pkgrel" == *.* ]]; then
@@ -664,9 +664,9 @@ selftest_package() {
   local root="$1" name="$2" pkgrel="$3" metadata="$4" pkgver="${5:-1.0}" arches="${6:-x86_64}"
   local dir="$root/pkgbuilds/$name"
 
-  mkdir -p "$dir/.omarchy"
+  mkdir -p "$dir/.sigmaos"
   printf 'pkgname=%s\npkgver=%s\npkgrel=%s\narch=(%s)\n' "$name" "$pkgver" "$pkgrel" "$arches" > "$dir/PKGBUILD"
-  printf '%s\n' "$metadata" > "$dir/.omarchy/package.json"
+  printf '%s\n' "$metadata" > "$dir/.sigmaos/package.json"
 }
 
 selftest_pacman() {
@@ -710,7 +710,7 @@ selftest_published() {
   shift
 
   if [[ $# -gt 0 ]]; then
-    selftest_db "$root/stub/omarchy.db.tar.zst" "$@"
+    selftest_db "$root/stub/sigmaos.db.tar.zst" "$@"
   fi
 
   cat > "$root/stub/curl" <<'STUB'
@@ -724,12 +724,12 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 case "$url" in
-  */omarchy.db.tar.zst)
-    channel="${url%/omarchy.db.tar.zst}"
+  */sigmaos.db.tar.zst)
+    channel="${url%/sigmaos.db.tar.zst}"
     arch="${channel##*/}"
     channel="${channel%/*}"
-    db="$(dirname "$0")/omarchy-${channel##*/}-$arch.db.tar.zst"
-    [[ -f "$db" ]] || db="$(dirname "$0")/omarchy.db.tar.zst"
+    db="$(dirname "$0")/sigmaos-${channel##*/}-$arch.db.tar.zst"
+    [[ -f "$db" ]] || db="$(dirname "$0")/sigmaos.db.tar.zst"
     ;;
   */aarch64/*)
     repo="${url%/*}"
@@ -747,7 +747,7 @@ STUB
 selftest_channel() { # selftest_channel <root> <channel> <arch> [name=version...]
   local root="$1" channel="$2" arch="$3"
   shift 3
-  selftest_db "$root/stub/omarchy-$channel-$arch.db.tar.zst" "$@"
+  selftest_db "$root/stub/sigmaos-$channel-$arch.db.tar.zst" "$@"
 }
 
 selftest_alarm() {
@@ -815,7 +815,7 @@ cmd_self_test() {
   check "run succeeds" 0 "$(run_case "$root")"
   check "pkgrel bumped" 2 "$(pkgrel_of "$root/pkgbuilds/t-partial")"
   check "unrecorded trigger now recorded" "2-2" \
-    "$(jq -r '.rebuilt_against.x86_64["dep-b"]' "$root/pkgbuilds/t-partial/.omarchy/package.json")"
+    "$(jq -r '.rebuilt_against.x86_64["dep-b"]' "$root/pkgbuilds/t-partial/.sigmaos/package.json")"
 
   echo "Opting a package in buys a rebuild rather than a bare record:"
   root=$(selftest_root fresh)
@@ -825,7 +825,7 @@ cmd_self_test() {
   check "run succeeds" 0 "$(run_case "$root")"
   check "pkgrel bumped" 2 "$(pkgrel_of "$root/pkgbuilds/t-fresh")"
   check "trigger recorded" "1-1" \
-    "$(jq -r '.rebuilt_against.x86_64["dep-a"]' "$root/pkgbuilds/t-fresh/.omarchy/package.json")"
+    "$(jq -r '.rebuilt_against.x86_64["dep-a"]' "$root/pkgbuilds/t-fresh/.sigmaos/package.json")"
 
   echo "An unchanged package is left alone:"
   root=$(selftest_root current)
@@ -863,7 +863,7 @@ cmd_self_test() {
   check "run fails" 1 "$(run_case "$root")"
   check "pkgrel untouched" 1 "$(pkgrel_of "$root/pkgbuilds/t-floor")"
   check "record untouched" "0-0" \
-    "$(jq -r '.rebuilt_against["dep-a"]' "$root/pkgbuilds/t-floor/.omarchy/package.json")"
+    "$(jq -r '.rebuilt_against["dep-a"]' "$root/pkgbuilds/t-floor/.sigmaos/package.json")"
 
   echo "An AUR-synced package is bumped as a dotted suffix that sync-aur reapplies:"
   root=$(selftest_root aur)
@@ -873,7 +873,7 @@ cmd_self_test() {
   check "run succeeds" 0 "$(run_case "$root")"
   check "pkgrel suffixed" "3.1" "$(pkgrel_of "$root/pkgbuilds/t-aur")"
   check "suffix recorded for the next AUR sync" 1 \
-    "$(jq -r '.pkgrel.suffix' "$root/pkgbuilds/t-aur/.omarchy/package.json")"
+    "$(jq -r '.pkgrel.suffix' "$root/pkgbuilds/t-aur/.sigmaos/package.json")"
 
   echo "A dependency is tracked independently for both published architectures:"
   root=$(selftest_root multiarch)
@@ -886,9 +886,9 @@ cmd_self_test() {
   unset SELFTEST_ARCHES
   check "pkgrel bumped once" 2 "$(pkgrel_of "$root/pkgbuilds/t-multi")"
   check "x86_64 trigger recorded" "1-1" \
-    "$(jq -r '.rebuilt_against.x86_64["dep-a"]' "$root/pkgbuilds/t-multi/.omarchy/package.json")"
+    "$(jq -r '.rebuilt_against.x86_64["dep-a"]' "$root/pkgbuilds/t-multi/.sigmaos/package.json")"
   check "aarch64 trigger recorded" "2-1" \
-    "$(jq -r '.rebuilt_against.aarch64["dep-a"]' "$root/pkgbuilds/t-multi/.omarchy/package.json")"
+    "$(jq -r '.rebuilt_against.aarch64["dep-a"]' "$root/pkgbuilds/t-multi/.sigmaos/package.json")"
 
   echo "An ARM-only run records only the ARM dependency state:"
   root=$(selftest_root arm-only)
@@ -901,9 +901,9 @@ cmd_self_test() {
   unset SELFTEST_ARCHES
   check "pkgrel bumped" 2 "$(pkgrel_of "$root/pkgbuilds/t-arm")"
   check "ARM trigger recorded" "2-1" \
-    "$(jq -r '.rebuilt_against.aarch64["dep-a"]' "$root/pkgbuilds/t-arm/.omarchy/package.json")"
+    "$(jq -r '.rebuilt_against.aarch64["dep-a"]' "$root/pkgbuilds/t-arm/.sigmaos/package.json")"
   check "x86_64 was not consulted" "false" \
-    "$(jq -r '.rebuilt_against | has("x86_64")' "$root/pkgbuilds/t-arm/.omarchy/package.json")"
+    "$(jq -r '.rebuilt_against | has("x86_64")' "$root/pkgbuilds/t-arm/.sigmaos/package.json")"
 
   echo "An x86-only package ignores ARM during a dual-architecture run:"
   root=$(selftest_root x86-package)
@@ -927,7 +927,7 @@ cmd_self_test() {
   unset SELFTEST_ARCHES
   check "pkgrel bumped" 2 "$(pkgrel_of "$root/pkgbuilds/t-arm-default")"
   check "ARM trigger recorded" "2-1" \
-    "$(jq -r '.rebuilt_against.aarch64["dep-a"]' "$root/pkgbuilds/t-arm-default/.omarchy/package.json")"
+    "$(jq -r '.rebuilt_against.aarch64["dep-a"]' "$root/pkgbuilds/t-arm-default/.sigmaos/package.json")"
 
   echo "A dependency carried here for ARM is read from its recipe once edge publishes it:"
   root=$(selftest_root carried)
@@ -941,9 +941,9 @@ cmd_self_test() {
   check "run succeeds" 0 "$(run_case "$root")"
   check "pkgrel bumped" 4 "$(pkgrel_of "$root/pkgbuilds/t-linked")"
   check "the carried version is recorded, not Arch Linux ARM's" "0.15.1-1.1" \
-    "$(jq -r '.rebuilt_against.aarch64["t-carried"]' "$root/pkgbuilds/t-linked/.omarchy/package.json")"
+    "$(jq -r '.rebuilt_against.aarch64["t-carried"]' "$root/pkgbuilds/t-linked/.sigmaos/package.json")"
   check "x86_64, where nothing is carried, still reads the distribution" "0.15.1-1" \
-    "$(jq -r '.rebuilt_against.x86_64["t-carried"]' "$root/pkgbuilds/t-linked/.omarchy/package.json")"
+    "$(jq -r '.rebuilt_against.x86_64["t-carried"]' "$root/pkgbuilds/t-linked/.sigmaos/package.json")"
   check "a second run succeeds" 0 "$(run_case "$root")"
   unset SELFTEST_ARCHES
   check "a second run leaves it alone" 4 "$(pkgrel_of "$root/pkgbuilds/t-linked")"
@@ -961,7 +961,7 @@ cmd_self_test() {
   unset SELFTEST_ARCHES
   check "pkgrel untouched" 4 "$(pkgrel_of "$root/pkgbuilds/t-linked")"
   check "record untouched" "0.15.1-1.1" \
-    "$(jq -r '.rebuilt_against.aarch64["t-carried"]' "$root/pkgbuilds/t-linked/.omarchy/package.json")"
+    "$(jq -r '.rebuilt_against.aarch64["t-carried"]' "$root/pkgbuilds/t-linked/.sigmaos/package.json")"
 
   echo "A carried dependency whose edge database cannot be read fails the run:"
   root=$(selftest_root carried-unreadable)
@@ -973,14 +973,14 @@ cmd_self_test() {
   SELFTEST_ARCHES=aarch64
   check "run fails" 1 "$(run_case "$root")"
   check "pkgrel untouched" 3 "$(pkgrel_of "$root/pkgbuilds/t-linked")"
-  printf 'not a database\n' > "$root/stub/omarchy-edge-aarch64.db.tar.zst"
+  printf 'not a database\n' > "$root/stub/sigmaos-edge-aarch64.db.tar.zst"
   check "a corrupt download fails the run too" 1 "$(run_case "$root")"
   unset SELFTEST_ARCHES
   check "pkgrel still untouched" 3 "$(pkgrel_of "$root/pkgbuilds/t-linked")"
 
   echo "A PKGBUILD that branches on CARCH at file scope still reads its version:"
   root=$(selftest_root carch-branch)
-  mkdir -p "$root/pkgbuilds/t-carch/.omarchy"
+  mkdir -p "$root/pkgbuilds/t-carch/.sigmaos"
   cat > "$root/pkgbuilds/t-carch/PKGBUILD" <<'PKG'
 pkgname=t-carch
 case "$CARCH" in
@@ -992,7 +992,7 @@ pkgver=1.0
 pkgrel=3
 arch=(x86_64 aarch64)
 PKG
-  echo '{"source":"local"}' > "$root/pkgbuilds/t-carch/.omarchy/package.json"
+  echo '{"source":"local"}' > "$root/pkgbuilds/t-carch/.sigmaos/package.json"
   check "pkgver read for x86_64" "1.0" "$(package_pkgbuild_var "$root/pkgbuilds/t-carch" pkgver x86_64)"
   check "pkgrel read for x86_64" "3" "$(package_pkgbuild_var "$root/pkgbuilds/t-carch" pkgrel x86_64)"
   check "arch-specific value follows CARCH" "arm64" "$(package_pkgbuild_var "$root/pkgbuilds/t-carch" _suffix aarch64)"

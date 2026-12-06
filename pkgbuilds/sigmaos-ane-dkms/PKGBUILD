@@ -1,23 +1,23 @@
 # Maintainer: Joshua Warren <816217+joshuaswarren@users.noreply.github.com>
 
-pkgname=omarchy-ane-dkms
-_srcname=omarchy-ane
+pkgname=sigmaos-ane-dkms
+_srcname=sigmaos-ane
 pkgver=0.5.13
 pkgrel=1
 pkgdesc='Apple Neural Engine kernel modules for Apple Silicon Macs (DKMS, for kernels without the in-tree driver)'
 arch=('aarch64')
-groups=('omarchy-platform-apple-silicon')
+groups=('sigmaos-platform-apple-silicon')
 url='https://github.com/joshuaswarren/omarchy-ane'
 license=('GPL-2.0-only OR MIT')
-# omarchy-ane carries the tools, the libalpm hooks and the device-tree overlays; this
+# sigmaos-ane carries the tools, the libalpm hooks and the device-tree overlays; this
 # package carries only the module source that dkms builds.
-depends=('dkms' 'omarchy-ane>=0.5.6')
+depends=('dkms' 'sigmaos-ane>=0.5.6')
 checkdepends=('fakeroot' 'linux-aurora-headers')
 optdepends=('linux-aurora-headers: build the modules for linux-aurora'
             'linux-asahi-headers: build the modules for linux-asahi')
-# ANE_ABI_MAJOR of ane.ko (ane/src/uapi/drm/ane_accel.h). omarchy-mlx depends on
+# ANE_ABI_MAJOR of ane.ko (ane/src/uapi/drm/ane_accel.h). sigmaos-mlx depends on
 # the ABI, not on a package version.
-provides=('omarchy-ane-abi=1')
+provides=('sigmaos-ane-abi=1')
 source=("$_srcname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=('8912e3f66b082b568ec5926f4868e48d8f9de0a0bc39c43e96293047e7d4243f')
 

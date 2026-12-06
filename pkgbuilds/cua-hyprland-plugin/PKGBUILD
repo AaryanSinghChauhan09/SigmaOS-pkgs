@@ -5,7 +5,7 @@
 pkgname=cua-hyprland-plugin
 pkgver=0.47.8
 pkgrel=8
-pkgdesc='Cua input candidate for reviewed profile omarchy-edge-20261111-abi'
+pkgdesc='Cua input candidate for reviewed profile sigmaos-edge-20261111-abi'
 arch=('x86_64')
 url='https://github.com/trycua/cua'
 license=('MIT')
@@ -18,7 +18,7 @@ _stem='cua-hyprland-plugin-0.47.8-87558bfd064787c7839351c55d667dc8244044a4'
 _archive_sha256='491a2a123f4a0dd342305da63e21c614e6c50d88efbb44a11d8a0a6f68ed30d3'
 _verifier_sha256='34c152ff4e4fe18a92ddb009469b779a330ee9e72cbd7de9b2c2fb1578a1d499'
 _cxx="${CUA_RELEASE_CXX:-/usr/bin/g++}"
-_download_name='cua-hyprland-plugin-0.47.8-87558bfd064787c7839351c55d667dc8244044a4-profile-omarchy-edge-20261111-kit-1.4.0-efed8196b217542a70d0cc7dec2bdc4562cb79ad3d9fd8456d1dd4df74ff7284-9e7256bfbb5ded8dc800484e43846b2df938af6d.tar.gz'
+_download_name='cua-hyprland-plugin-0.47.8-87558bfd064787c7839351c55d667dc8244044a4-profile-sigmaos-edge-20261111-kit-1.4.0-efed8196b217542a70d0cc7dec2bdc4562cb79ad3d9fd8456d1dd4df74ff7284-9e7256bfbb5ded8dc800484e43846b2df938af6d.tar.gz'
 _download_sha256='b80efa436c8132af0db14b017fbb6d2fc1d64ce22a9488608e9f9fe01acb6835'
 source=("https://github.com/trycua/cua/releases/download/cua-hyprland-kit-v1.4.0-omarchy-edge-20261111/${_download_name}")
 noextract=("$_download_name")

@@ -2,7 +2,7 @@
 # Contributor: Antonio Rojas <arojas@archlinux.org>
 # Contributor: tinywrkb <tinywrkb@gmail.com>
 
-pkgname=omarchy-power-profiles-daemon
+pkgname=sigmaos-power-profiles-daemon
 _pkgname=power-profiles-daemon
 pkgver=0.30
 pkgrel=9
@@ -101,7 +101,7 @@ prepare() {
   # The performance governor held every Snapdragon X core at full clock,
   # idle ones included: on a Zenbook A16 it drew 2W more at idle, and the
   # machine reset itself under load on battery. Stay on schedutil in every
-  # profile, and leave balanced uncapped: Omarchy's omarchy-powerprofiles-floor
+  # profile, and leave balanced uncapped: Omarchy's sigmaos-powerprofiles-floor
   # gives the session's processes a utilisation clamp floor that follows the
   # profile, which scored 42 in balanced and 45 in performance on
   # Speedometer 3.1. Needs that service, or Snapdragon performance falls back

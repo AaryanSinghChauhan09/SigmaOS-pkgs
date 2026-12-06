@@ -1,24 +1,24 @@
 # Maintainer: Joshua Warren <816217+joshuaswarren@users.noreply.github.com>
 
-pkgname=omarchy-ane
+pkgname=sigmaos-ane
 pkgver=0.5.13
 pkgrel=1
 pkgdesc='Apple Neural Engine tools, device-tree overlays and firmware hook for Apple Silicon Macs (no kernel module)'
 arch=('aarch64')
-groups=('omarchy-platform-apple-silicon')
+groups=('sigmaos-platform-apple-silicon')
 url='https://github.com/joshuaswarren/omarchy-ane'
 license=('GPL-2.0-only OR MIT')
 # dtc 1.7.1 is the first release that keeps a labelled node's phandle when it
 # applies an overlay (libfdt 1fad0650, 61e88fdc). Arch's dtc carries epoch 1.
 depends=('dtc>=1:1.7.1' 'python')
-# omarchy-mac-boot reads package-owned overlays from
+# sigmaos-mac-boot reads package-owned overlays from
 # /usr/lib/omarchy-mac-boot/dtb-overlays from 20261004-2 on (omacom/omarchy-mac-pkgs
-# 2a3ed89). A system without omarchy-mac-boot (Arch Linux ARM) is not affected.
-# omarchy-ane-dkms before 0.5.6 ships the same files.
-conflicts=('omarchy-mac-boot<20261004-2' 'omarchy-ane-dkms<0.5.6')
-# libdrm: drm.h for libane, which omarchy-ane-run links statically.
+# 2a3ed89). A system without sigmaos-mac-boot (Arch Linux ARM) is not affected.
+# sigmaos-ane-dkms before 0.5.6 ships the same files.
+conflicts=('sigmaos-mac-boot<20261004-2' 'sigmaos-ane-dkms<0.5.6')
+# libdrm: drm.h for libane, which sigmaos-ane-run links statically.
 makedepends=('dtc' 'libdrm')
-install=omarchy-ane.install
+install=sigmaos-ane.install
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=('8912e3f66b082b568ec5926f4868e48d8f9de0a0bc39c43e96293047e7d4243f')
 
@@ -41,7 +41,7 @@ prepare() {
   # power domains, its own firmware pin and fuse), and nothing has run on
   # T8112 silicon.
   # The release's flip tool sets the overlay table, the opt-in key,
-  # omarchy-ane-check's UNTESTED list and the firmware hook's DEFAULT_ON.
+  # sigmaos-ane-check's UNTESTED list and the firmware hook's DEFAULT_ON.
   python "$pkgname-$pkgver/tools/promote_chip.py" --chip t6002 --to default-on --apply
 }
 
@@ -61,7 +61,7 @@ check() {
 
   # Which chips get the node by default: T8103, T6000, T6001, T6002, T6020,
   # T6021 and T6022 here. Every other overlay (T8112; the die-1 and serial
-  # overlays) carries an omarchy,opt-in key, so omarchy-mac-boot applies it
+  # overlays) carries an sigmaos,opt-in key, so sigmaos-mac-boot applies it
   # only after the owner lists the key.
   local out=$srcdir/check-overlays dtbo chip key
   rm -rf "$out"
@@ -69,9 +69,9 @@ check() {
   local -A want=([t8103]=default [t6000]=default [t6001]=default [t6002]=default
                  [t6020]=default [t6021]=default [t6022]=default [t8112]=ane-t8112)
   for chip in "${!want[@]}"; do
-    dtbo=$out/pkg/usr/lib/omarchy-mac-boot/dtb-overlays/$chip/omarchy-ane.dtbo
+    dtbo=$out/pkg/usr/lib/sigmaos-mac-boot/dtb-overlays/$chip/sigmaos-ane.dtbo
     [[ -f $dtbo ]] || { echo "check: no $chip overlay" >&2; return 1; }
-    key=$(fdtget -t s "$dtbo" / omarchy,opt-in 2>/dev/null || :)
+    key=$(fdtget -t s "$dtbo" / sigmaos,opt-in 2>/dev/null || :)
     if [[ ${want[$chip]} == default ]]; then
       [[ -z $key ]] || { echo "check: $chip carries the opt-in key $key but is default-on" >&2; return 1; }
     else
@@ -84,22 +84,22 @@ check() {
 package() {
   cd "$pkgname-$pkgver"
   install -Dm755 -t "$pkgdir/usr/bin" \
-    packaging/omarchy-ane-check packaging/omarchy-ane-dt \
-    packaging/omarchy-ane-firmware-fetch packaging/omarchy-ane-smoke
-  install -Dm755 tools/omarchy-ane-probe "$pkgdir/usr/bin/omarchy-ane-probe"
-  # omarchy-ane-smoke runs omarchy-ane-run from its own directory with these programs.
-  install -Dm755 tools/ane-run "$pkgdir/usr/bin/omarchy-ane-run"
+    packaging/sigmaos-ane-check packaging/sigmaos-ane-dt \
+    packaging/sigmaos-ane-firmware-fetch packaging/sigmaos-ane-smoke
+  install -Dm755 tools/sigmaos-ane-probe "$pkgdir/usr/bin/sigmaos-ane-probe"
+  # sigmaos-ane-smoke runs sigmaos-ane-run from its own directory with these programs.
+  install -Dm755 tools/ane-run "$pkgdir/usr/bin/sigmaos-ane-run"
   install -Dm644 fixtures/h14-anec/add/program-0.anec \
-    "$pkgdir/usr/share/omarchy-ane/fixtures/h14-anec/add/program-0.anec"
+    "$pkgdir/usr/share/sigmaos-ane/fixtures/h14-anec/add/program-0.anec"
   install -Dm644 fixtures/h13-anec/add/program-0.anec \
-    "$pkgdir/usr/share/omarchy-ane/fixtures/h13-anec/add/program-0.anec"
-  install -Dm644 packaging/update-m1n1-dtbs "$pkgdir/usr/lib/omarchy-ane/update-m1n1-dtbs"
+    "$pkgdir/usr/share/sigmaos-ane/fixtures/h13-anec/add/program-0.anec"
+  install -Dm644 packaging/update-m1n1-dtbs "$pkgdir/usr/lib/sigmaos-ane/update-m1n1-dtbs"
   install -Dm644 -t "$pkgdir/usr/share/libalpm/hooks" \
-    packaging/90-omarchy-ane-dt.hook packaging/90-omarchy-ane-dt-remove.hook \
-    packaging/90-omarchy-ane-firmware.hook
-  # Overlays to /usr/lib/omarchy-mac-boot/dtb-overlays/PREFIX/omarchy-NAME.dtbo
-  # (omarchy-mac-boot ships the directory; without omarchy-mac-boot this
-  # package creates it), and data/ane-soc/SOC.json to /usr/share/omarchy-ane/soc/.
+    packaging/90-sigmaos-ane-dt.hook packaging/90-sigmaos-ane-dt-remove.hook \
+    packaging/90-sigmaos-ane-firmware.hook
+  # Overlays to /usr/lib/sigmaos-mac-boot/dtb-overlays/PREFIX/sigmaos-NAME.dtbo
+  # (sigmaos-mac-boot ships the directory; without sigmaos-mac-boot this
+  # package creates it), and data/ane-soc/SOC.json to /usr/share/sigmaos-ane/soc/.
   # The data-only overlays compile as a check and are never installed.
   packaging/build-dtbo "$pkgdir"
 

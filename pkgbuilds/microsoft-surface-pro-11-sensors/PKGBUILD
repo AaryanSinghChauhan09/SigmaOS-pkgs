@@ -8,7 +8,7 @@ pkgrel=2
 pkgdesc="Ambient light sensor service for the Microsoft Surface Pro 11 (Snapdragon X Elite and X Plus)"
 arch=('aarch64')
 # Qualcomm-only: the pacman platform guard keeps it off other hardware.
-groups=('omarchy-platform-qualcomm')
+groups=('sigmaos-platform-qualcomm')
 url="https://github.com/omacom/omarchy-pkgs"
 license=('GPL-3.0-or-later' 'MIT')
 depends=('glib2' 'iio-sensor-proxy' 'libqmi' 'libqrtr-glib' 'protobuf-c' 'util-linux')

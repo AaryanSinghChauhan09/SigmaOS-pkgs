@@ -1,7 +1,7 @@
 # Maintainer: Ryan Hughes <ryan@omarchy.org>
 
 # Antigravity 2.0, Google's standalone agent app. The Antigravity IDE is a
-# separate product. .omarchy/package.json watches Google's download page and
+# separate product. .sigmaos/package.json watches Google's download page and
 # rewrites pkgver, _build and the checksums below.
 
 pkgname=antigravity

@@ -11,7 +11,7 @@ pkgrel=1
 pkgdesc='Speaker and microphone topology for the HP OmniBook 3'
 arch=('aarch64')
 # Qualcomm-only: the pacman platform guard keeps it off other hardware.
-groups=('omarchy-platform-qualcomm')
+groups=('sigmaos-platform-qualcomm')
 url="https://github.com/omacom/omarchy-pkgs"
 license=('BSD-3-Clause')
 depends=('alsa-ucm-conf')

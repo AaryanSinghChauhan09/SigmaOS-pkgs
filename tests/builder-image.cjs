@@ -26,7 +26,7 @@ const args = process.argv.slice(2);
 fs.appendFileSync(process.env.ENGINE_LOG, JSON.stringify(args) + '\\n');
 if (args[0] === 'manifest' && process.env.PRIVATE_IMAGE === '1') process.exit(1);
 if (args[0] === 'push' && process.env.PUSH_FAIL === '1') process.exit(1);
-if (args[0] === 'image' && args[1] === 'inspect') console.log('ghcr.io/omacom/omarchy-pkg-builder@sha256:' + 'a'.repeat(64));
+if (args[0] === 'image' && args[1] === 'inspect') console.log('ghcr.io/omacom/sigmaos-pkg-builder@sha256:' + 'a'.repeat(64));
 `);
   chmodSync(join(engine, 'docker'), 0o755);
   const env = {
@@ -99,7 +99,7 @@ test('fresh builds refresh package layers and record their compatibility key', t
   assert.ok(build.includes('--pull'));
   assert.ok(build.includes('--load'));
   assert.ok(build.includes('--platform=linux/arm64'));
-  assert.ok(build.includes(`org.omarchy.builder.key=${key}`));
+  assert.ok(build.includes(`org.sigmaos.builder.key=${key}`));
   assert.ok(build.includes('candidate:test'));
 });
 
@@ -115,7 +115,7 @@ function publish(f, extraEnv = {}) {
     .replaceAll('${{ matrix.arch }}', 'x86_64');
   return spawnSync('bash', ['-e', '-o', 'pipefail', '-c', script], {
     cwd: f.directory, encoding: 'utf8', env: {
-      ...f.env, REGISTRY_IMAGE: 'ghcr.io/omacom/omarchy-pkg-builder', CANDIDATE_IMAGE: 'candidate:test',
+      ...f.env, REGISTRY_IMAGE: 'ghcr.io/omacom/sigmaos-pkg-builder', CANDIDATE_IMAGE: 'candidate:test',
       GH_TOKEN: 'fixture', GH_ACTOR: 'fixture', DOCKER_CONFIG: join(f.directory, 'auth'),
       RUNNER_TEMP: f.directory, GITHUB_RUN_ID: '123', GITHUB_RUN_ATTEMPT: '1',
       GITHUB_STEP_SUMMARY: join(f.directory, 'summary'), ...extraEnv,
@@ -130,7 +130,7 @@ test('a public tested image gets a version tag before the compatible-image tag a
   assert.equal(result.status, 0, result.stderr);
   const calls = f.calls();
   assert.deepEqual(calls.filter(args => args[0] === 'push').map(args => args[1]), [
-    `ghcr.io/omacom/omarchy-pkg-builder:${key}-123-1`, `ghcr.io/omacom/omarchy-pkg-builder:${key}`,
+    `ghcr.io/omacom/sigmaos-pkg-builder:${key}-123-1`, `ghcr.io/omacom/sigmaos-pkg-builder:${key}`,
   ]);
   assert.ok(calls.findIndex(args => args[0] === 'manifest') < calls.findLastIndex(args => args[0] === 'push'));
 });
@@ -141,6 +141,6 @@ test('a private image or failed push never replaces the previous compatible-imag
     const key = f.key();
     const result = publish(f, extraEnv);
     assert.notEqual(result.status, 0);
-    assert.equal(f.calls().some(args => args[0] === 'push' && args[1] === `ghcr.io/omacom/omarchy-pkg-builder:${key}`), false);
+    assert.equal(f.calls().some(args => args[0] === 'push' && args[1] === `ghcr.io/omacom/sigmaos-pkg-builder:${key}`), false);
   }
 });
