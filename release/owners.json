@@ -349,6 +349,7 @@
  {"dir":"sigmaos-screensaver","pkgbase":"sigmaos-screensaver","arches":["aarch64","x86_64"],"names":["sigmaos-screensaver"],"provides":[],"replaces":[]},
  {"dir":"sigmaos-settings","pkgbase":"sigmaos-settings","arches":["aarch64","x86_64"],"names":["sigmaos-settings"],"provides":["sigmaos-security-functions"],"replaces":[]},
  {"dir":"sigmaos-settings-dev","pkgbase":"sigmaos-settings-dev","arches":["aarch64","x86_64"],"names":["sigmaos-settings-dev"],"provides":["sigmaos-security-functions","sigmaos-settings"],"replaces":[]},
+ {"dir":"sigmaos-setup-wizard","pkgbase":"sigmaos-setup-wizard","arches":["aarch64","x86_64"],"names":["sigmaos-setup-wizard"],"provides":[],"replaces":[]},
  {"dir":"sigmaos-speedtest","pkgbase":"sigmaos-speedtest","arches":["aarch64","x86_64"],"names":["sigmaos-speedtest"],"provides":[],"replaces":[]},
  {"dir":"sigmaos-steam-fex","pkgbase":"sigmaos-steam-fex","arches":["aarch64"],"names":["sigmaos-steam-fex"],"provides":[],"replaces":[]},
  {"dir":"sigmaos-task-manager","pkgbase":"sigmaos-task-manager","arches":["x86_64"],"names":["sigmaos-task-manager"],"provides":[],"replaces":[]},
