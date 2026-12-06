@@ -1,0 +1,43 @@
+# Maintainer: The SigmaOS Authors
+
+pkgname=sigmaos-setup-wizard
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='SigmaOS post-install first-boot setup wizard'
+arch=('x86_64' 'aarch64')
+url='https://sigmaos.org'
+license=('GPL-3.0-or-later')
+depends=('glibc')
+makedepends=('cargo' 'git' 'rust')
+
+# Source: the pinned release commit; set SIGMAOS_FIRST_BOOT_SRC=/path/to/checkout
+# to build from a local source tree instead.
+_commit=494c3cf
+if [[ -n "${SIGMAOS_FIRST_BOOT_SRC:-}" ]]; then
+  source=()
+  sha256sums=()
+else
+  source=("sigmaos-first-boot::git+https://github.com/AaryanSinghChauhan09/SigmaOS-first-boot.git#commit=${_commit}")
+  sha256sums=('SKIP')
+fi
+
+prepare() {
+  if [[ -n "${SIGMAOS_FIRST_BOOT_SRC:-}" ]]; then
+    rm -rf "$srcdir/sigmaos-first-boot"
+    mkdir -p "$srcdir/sigmaos-first-boot"
+    cp -a "${SIGMAOS_FIRST_BOOT_SRC}/." "$srcdir/sigmaos-first-boot/"
+  fi
+  cd "$srcdir/sigmaos-first-boot"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "$srcdir/sigmaos-first-boot"
+  cargo build --frozen --release
+}
+
+package() {
+  cd "$srcdir/sigmaos-first-boot"
+  install -Dm755 target/release/sigmaos_first_boot "$pkgdir/usr/bin/sigmaos-first-boot"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
