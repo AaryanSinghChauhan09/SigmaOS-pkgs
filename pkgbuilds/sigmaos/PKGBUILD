@@ -26,7 +26,7 @@ conflicts=('omarchy-dev')
 # pacstraps the full default install set from install/omarchy-base.packages.
 depends=(
   # Omarchy meta
-  'omarchy-keyring'
+  'sigmaos-keyring'
   # The theme intro videos ship on their own, so this package stays small. The
   # minimum version carries the intros that the omarchy migration stages.
   'omarchy-themes-intros>=2026.11.18'

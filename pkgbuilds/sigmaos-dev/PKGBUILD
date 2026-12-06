@@ -21,7 +21,7 @@ conflicts=('omarchy')
 # pacstraps the full default install set from install/omarchy-base.packages.
 depends=(
   # Omarchy meta
-  'omarchy-keyring'
+  'sigmaos-keyring'
   'omarchy-settings-dev'
 
   # Wayland / Hyprland core
