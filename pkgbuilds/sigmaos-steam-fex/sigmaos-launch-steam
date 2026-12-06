@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Launch Steam, applying Asahi muvm login workarounds on Apple Silicon
-# omarchy:group=launch
-# omarchy:args=[--prepare|steam-args...]
+# sigmaos:summary=Launch Steam, applying Asahi muvm login workarounds on Apple Silicon
+# sigmaos:group=launch
+# sigmaos:args=[--prepare|steam-args...]
 
 set -euo pipefail
 
@@ -18,7 +18,7 @@ write_steam_desktop() {
 [Desktop Entry]
 Name=Steam
 Comment=Application for managing and playing games on Steam
-Exec=omarchy-launch-steam %U
+Exec=sigmaos-launch-steam %U
 Icon=steam
 Terminal=false
 Type=Application
@@ -35,7 +35,7 @@ launch_fex_steam() {
   local launcher="$1"
   shift
 
-  exec muvm -- FEXBash -c 'exec "$@"' omarchy-steam "$launcher" "$@"
+  exec muvm -- FEXBash -c 'exec "$@"' sigmaos-steam "$launcher" "$@"
 }
 
 patch_steam_ui() {
@@ -71,7 +71,7 @@ for path in sorted(steamui.glob("chunk~*.js")):
     updated, count = pattern.subn(replacement, text, count=1)
     if count != 1:
         continue
-    backup = path.with_suffix(path.suffix + ".omarchy-bak")
+    backup = path.with_suffix(path.suffix + ".sigmaos-bak")
     if not backup.exists():
         backup.write_text(text)
     path.write_text(updated)

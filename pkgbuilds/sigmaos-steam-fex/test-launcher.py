@@ -13,7 +13,7 @@ import unittest
 
 LAUNCHER = Path(os.environ.get(
     'STEAM_LAUNCHER_TEST_SCRIPT',
-    Path(__file__).with_name('omarchy-launch-steam'),
+    Path(__file__).with_name('sigmaos-launch-steam'),
 ))
 
 # A representative minified Steam network initialization block, including
@@ -92,14 +92,14 @@ class SteamLauncherTests(unittest.TestCase):
 
     def assert_desktop(self):
         text = self.desktop.read_text()
-        self.assertIn('\nExec=omarchy-launch-steam %U\n', text)
+        self.assertIn('\nExec=sigmaos-launch-steam %U\n', text)
         self.assertIn('x-scheme-handler/steam;x-scheme-handler/steamlink;', text)
 
     def assert_fex(self, calls, flags, user_args):
         args = [str(self.fex_launcher), *flags, *user_args]
         self.assertEqual(calls, [
-            ['muvm', '--', 'FEXBash', '-c', 'exec "$@"', 'omarchy-steam', *args],
-            ['FEXBash', '-c', 'exec "$@"', 'omarchy-steam', *args],
+            ['muvm', '--', 'FEXBash', '-c', 'exec "$@"', 'sigmaos-steam', *args],
+            ['FEXBash', '-c', 'exec "$@"', 'sigmaos-steam', *args],
             ['bin_steam.sh', *flags, *user_args],
         ])
 
@@ -120,7 +120,7 @@ class SteamLauncherTests(unittest.TestCase):
                 self.assertIn(f'const t=(0,{identifier})("System.Network.RegisterForDeviceChanges")&&!!', patched)
                 self.assertEqual(patched.count('catch(e){}'), 3)
                 self.assertIn('this.m_bIsAwaitingInitialNetworkState=!1,this.m_bIsConnectedToANetwork=!0', patched)
-                self.assertEqual(path.with_suffix('.js.omarchy-bak').read_text(), original)
+                self.assertEqual(path.with_suffix('.js.sigmaos-bak').read_text(), original)
         self.assert_desktop()
 
     def test_repeated_prepare_is_idempotent_and_keeps_first_backup(self):
@@ -133,14 +133,14 @@ class SteamLauncherTests(unittest.TestCase):
         path.write_text(ORIGINAL.replace('Ab.cd', 'New.api'))
         self.run_launcher('--prepare')
         self.assertIn('(0,New.api)', path.read_text())
-        self.assertEqual(path.with_suffix('.js.omarchy-bak').read_text(), ORIGINAL)
+        self.assertEqual(path.with_suffix('.js.sigmaos-bak').read_text(), ORIGINAL)
 
     def test_unmatched_code_and_other_filenames_are_untouched(self):
         for name, content in [('chunk~changed.js', 'otherNetworkCode();'), ('other.js', ORIGINAL)]:
             path = self.chunk(content, name)
             self.run_launcher('--prepare')
             self.assertEqual(path.read_text(), content)
-            self.assertFalse(path.with_suffix('.js.omarchy-bak').exists())
+            self.assertFalse(path.with_suffix('.js.sigmaos-bak').exists())
 
     def test_unrelated_connected_state_does_not_skip_original_block(self):
         original = 'other.m_bIsConnectedToANetwork=!0;' + ORIGINAL
@@ -148,7 +148,7 @@ class SteamLauncherTests(unittest.TestCase):
         self.run_launcher('--prepare')
         self.assertIn('catch(e){}', path.read_text())
         self.assertTrue(path.read_text().startswith('other.m_bIsConnectedToANetwork=!0;'))
-        self.assertEqual(path.with_suffix('.js.omarchy-bak').read_text(), original)
+        self.assertEqual(path.with_suffix('.js.sigmaos-bak').read_text(), original)
         patched, modified = path.read_bytes(), path.stat().st_mtime_ns
         self.run_launcher('--prepare')
         self.assertEqual(path.read_bytes(), patched)
