@@ -3,7 +3,7 @@ name: Refresh builder images
 # Daily at 04:23 UTC, dispatched by the controller box (ci/dispatch.sh).
 on:
   push:
-    branches: [master]
+    branches: [master, main]
     paths:
       - build/**
       - bin/builder-image
