@@ -13,6 +13,9 @@ on:
     - cron: '40 5 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest

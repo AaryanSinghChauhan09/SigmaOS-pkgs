@@ -42,6 +42,9 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: read
+
 jobs:
   promote:
     runs-on: ubuntu-latest

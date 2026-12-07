@@ -33,6 +33,9 @@ concurrency:
   group: build-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ !(github.event.pull_request.head.repo.full_name == github.repository && (startsWith(github.head_ref, 'auto/sync-') || startsWith(github.head_ref, 'auto/track-branches'))) }}
 
+permissions:
+  contents: read
+
 jobs:
   # Builds cost real machines, so they run only for trusted authors:
   # collaborators, anyone in .github/VOUCHED.td (read from the default
