@@ -21,7 +21,7 @@ DRY_RUN=false
 #                                   job (or a previous, interrupted run) seed
 #                                   the build database and resolve as
 #                                   dependencies of what builds now.
-#   SIGMAOS_SKIP_BUILDER_IMAGE=1    use the omarchy-pkg-builder image already
+#   SIGMAOS_SKIP_BUILDER_IMAGE=1    use the sigmaos-pkg-builder image already
 #                                   present instead of building it; a workflow
 #                                   that builds the image once with an external
 #                                   BuildKit cache can then fan out over many
@@ -217,7 +217,7 @@ fi
 # already (a workflow building it once with an external BuildKit cache). A
 # missing image is an error rather than a silent rebuild: the point of the
 # flag is that every job runs the same bytes.
-IMAGE_TAG="omarchy-pkg-builder:latest-$ARCH-$MIRROR"
+IMAGE_TAG="sigmaos-pkg-builder:latest-$ARCH-$MIRROR"
 if [[ $SKIP_BUILDER_IMAGE == "1" ]]; then
   if ! "$CONTAINER_ENGINE" image inspect "$IMAGE_TAG" >/dev/null 2>&1; then
     print_error "Prepared builder image is unavailable: $IMAGE_TAG"

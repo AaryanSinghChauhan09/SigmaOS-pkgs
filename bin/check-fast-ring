@@ -7,7 +7,7 @@
 #   --compiled: this repository compiles the package (its PKGBUILD has a
 #   build()), so linking Qt or libpython ties it to rebuilds.
 #   Edge and each other channel get a fresh container from the edge builder
-#   image (omarchy-pkg-builder:latest-<arch>-edge, which bin/build leaves
+#   image (sigmaos-pkg-builder:latest-<arch>-edge, which bin/build leaves
 #   behind), pointed at that channel's repositories. A channel fails on a
 #   problem edge does not share, or on a rule the fast ring never allows.
 set -euo pipefail
@@ -30,7 +30,7 @@ require_valid_arch "$ARCH"
 (( $# )) || { print_error "No package files given"; exit 2; }
 check_engine
 
-image="omarchy-pkg-builder:latest-$ARCH-edge"
+image="sigmaos-pkg-builder:latest-$ARCH-edge"
 "$CONTAINER_ENGINE" image inspect "$image" >/dev/null 2>&1 || {
   print_error "Builder image $image is missing; run bin/build for $ARCH first"
   exit 1

@@ -44,7 +44,7 @@ when their inputs change on `master`, and on manual dispatch. x86_64 and
 aarch64 build on native GitHub-hosted runners, without occupying the DO
 package-builder pool. Each candidate must pass `tests/build-isolation.sh`,
 including real package builds, before publication to
-`ghcr.io/omacom/omarchy-pkg-builder`. Only `master` in this repository can
+`ghcr.io/AaryanSinghChauhan09/sigmaos-pkg-builder`. Only `master` in this repository can
 publish; PR workflows cannot replace the shared images.
 PRs that change image inputs also build and test both candidates on native
 runners, with a read-only token and no registry publication.
@@ -71,7 +71,7 @@ CONTAINER_ENGINE=docker TEST_BUILDER_IMAGE=builder-candidate:test tests/build-is
 The workflow uses its repository `GITHUB_TOKEN` with `packages: write`; no
 registry PAT is needed. **One-time setup when the image package is first
 created:** GHCR
-creates the package private. In the `omacom/omarchy-pkg-builder` package
+creates the package private. In the `AaryanSinghChauhan09/sigmaos-pkg-builder` package
 settings, change visibility to **Public**, then rerun the failed refresh job.
 The workflow checks anonymous registry access before advancing the compatible
 tag, so fork PRs will not be directed to an image they cannot pull. Subsequent
