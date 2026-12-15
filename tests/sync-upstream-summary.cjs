@@ -66,7 +66,7 @@ test('10 passing PRs and one failed build leave the sync green and link to the f
   assert.deepEqual(result.checks, { passing: 10, failing: 1, pending: 0, unknown: 0 });
   assert.match(f.outputs.content, /Upstream sync ran successfully/);
   assert.match(f.outputs.content, /PR checks at notification time: 10 passing, 1 failing, 0 pending/);
-  assert.match(f.outputs.content, /href="https:\/\/github.com\/omacom\/sigmaos-pkgs\/pull\/11">package-10 #11<\/a>: PR checks failing/);
+  assert.match(f.outputs.content, /href="https:\/\/github.com\/AaryanSinghChauhan09\/SigmaOS-pkgs\/pull\/11">package-10 #11<\/a>: PR checks failing/);
   assert.match(f.summary, /<th>PR update<\/th><th>PR checks<\/th>/);
 });
 
@@ -78,7 +78,7 @@ test('a rejected PR push counts as a package failure and finds its existing PR',
   assert.deepEqual(result.updates, { passing: 6, failing: 1, unknown: 0 });
   assert.deepEqual(f.failures, []);
   assert.deepEqual(f.lookup, [{ owner: 'AaryanSinghChauhan09', repo: 'SigmaOS-pkgs',
-    head: 'omacom:auto/sync-upstream-package-6', state: 'open', per_page: 100 }]);
+    head: 'AaryanSinghChauhan09:auto/sync-upstream-package-6', state: 'open', per_page: 100 }]);
   assert.match(result.content, /PR updates: 6 passing, 1 failing/);
   assert.match(result.content, /pull\/7">package-6 #7<\/a>: Could not push or update the PR/);
 });
@@ -162,7 +162,7 @@ test('failure to create a new PR links to the run without inventing a PR', async
   const result = await f.invoke();
   assert.equal(result.succeeded, true);
   assert.equal(result.updates.failing, 1);
-  assert.match(result.content, /no PR link available; <a href="https:\/\/github.com\/omacom\/sigmaos-pkgs\/actions\/runs\/123">view run/);
+  assert.match(result.content, /no PR link available; <a href="https:\/\/github.com\/AaryanSinghChauhan09\/SigmaOS-pkgs\/actions\/runs\/123">view run/);
   assert.doesNotMatch(result.content, /\/pull\//);
 });
 
