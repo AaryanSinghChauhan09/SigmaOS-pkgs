@@ -10,7 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = ['linux-aurora', 'mesa-aurora', 'aura', 'm1n1-aurora', 'uboot-aurora', 'aurora-bless',
-         'speakerguardd', 'aurora-audio', 'alsa-ucm-conf-aurora', 'omarchy-aurora-firmware',
+         'speakerguardd', 'aurora-audio', 'alsa-ucm-conf-aurora', 'sigmaos-aurora-firmware',
          'speakersafetyd', 'bankstown', 'triforce-lv2', 'lzfse', 'aurora-scripts', 'aurora-fwextract',
          'muvm', 'fex-emu', 'widevine']
 # Same-name imports from asahi-alarm, with the version each replaces on installed Macs.
@@ -45,11 +45,11 @@ class EdgeMetadataTests(unittest.TestCase):
             'aura': ['aurora-scripts>=20260127.1', 'uboot-aurora'],
             'm1n1-aurora': ['aurora-scripts>=20260127.1', 'uboot-asahi'],
             'aurora-fwextract': ['python', 'aurora-scripts', 'lzfse'],
-            'omarchy-steam-fex': ['bash', 'coreutils', 'python', 'steam', 'muvm', 'FEX-Emu'],
+            'sigmaos-steam-fex': ['bash', 'coreutils', 'python', 'steam', 'muvm', 'FEX-Emu'],
             'aurora-audio': ['alsa-ucm-conf-aurora', 'pipewire-audio', 'wireplumber',
                              'bankstown', 'lsp-plugins-lv2', 'triforce-lv2>=0.2.0',
                              'speakersafetyd', 'speakerguardd'],
-            'omarchy-aurora-firmware': ['bash', 'iw', 'kmod', 'omarchy-mac-boot',
+            'sigmaos-aurora-firmware': ['bash', 'iw', 'kmod', 'sigmaos-mac-boot',
                                        'wireless-regdb', 'linux-aurora>=7.1.12.aurora5'],
         }
         for name, dependencies in expected.items():
@@ -61,7 +61,7 @@ class EdgeMetadataTests(unittest.TestCase):
                 self.assertEqual(build_dependencies.strip(), '')
 
     def test_local_kernel_and_firmware_inputs_match_recipe_checksums(self):
-        for name in ('linux-aurora', 'mesa-aurora', 'omarchy-aurora-firmware'):
+        for name in ('linux-aurora', 'mesa-aurora', 'sigmaos-aurora-firmware'):
             package = next(iter(srcinfo(name).values()))
             sources, digests = package['source'], package['sha256sums']
             self.assertEqual(len(sources), len(digests))
@@ -100,7 +100,7 @@ class EdgeMetadataTests(unittest.TestCase):
                     self.assertFalse(value['sync'])
 
     def test_asahi_alarm_imports_take_over_installed_packages(self):
-        # [omarchy] is listed first, so a renamed import replaces the asahi-alarm package.
+        # [sigmaos] is listed first, so a renamed import replaces the asahi-alarm package.
         # fex-emu is renamed only because package names here are lower case.
         for new, old in [('aurora-scripts', 'asahi-scripts'), ('aurora-fwextract', 'asahi-fwextract'),
                          ('fex-emu', 'FEX-Emu')]:
@@ -115,7 +115,7 @@ class EdgeMetadataTests(unittest.TestCase):
                 package = srcinfo(name)[name]
                 new = package['pkgver'][0] + '-' + package['pkgrel'][0]
                 self.assertGreaterEqual(int(subprocess.check_output(['vercmp', new, asahi_alarm], text=True)), 0)
-        for name in ('aura', 'm1n1-aurora', 'omarchy-mac-boot'):
+        for name in ('aura', 'm1n1-aurora', 'sigmaos-mac-boot'):
             with self.subTest(package=name):
                 depends = srcinfo(name)[name]['depends']
                 self.assertIn('aurora-scripts>=20260127.1', depends)
@@ -132,7 +132,7 @@ class EdgeMetadataTests(unittest.TestCase):
         self.assertTrue(any(o.startswith('qt6-declarative: FEXConfig') for o in package['optdepends']))
 
     def test_stock_names_are_provided_but_never_replaced(self):
-        # A replaces= on a stock name swaps it on every machine using [omarchy],
+        # A replaces= on a stock name swaps it on every machine using [sigmaos],
         # including Qualcomm and generic aarch64 ones, at their next update.
         for new, old in [('mesa-aurora', 'mesa'), ('vulkan-aurora', 'vulkan-asahi'),
                          ('aurora-bless', 'asahi-bless'), ('uboot-aurora', 'uboot-asahi'),
@@ -146,7 +146,7 @@ class EdgeMetadataTests(unittest.TestCase):
                 self.assertTrue(any(p.startswith(old + '=') for p in package['provides']))
 
     def test_asahi_alarm_imports_upgrade_in_place(self):
-        # The [omarchy] build must win by version alone: same name, same pkgver,
+        # The [sigmaos] build must win by version alone: same name, same pkgver,
         # higher pkgrel, and no relations that would touch other machines.
         for name, old in ASAHI_ALARM_IMPORTS.items():
             with self.subTest(package=name):
@@ -162,7 +162,7 @@ class EdgeMetadataTests(unittest.TestCase):
         self.assertGreaterEqual(int(subprocess.check_output(['vercmp', triforce, '0.2.0'], text=True)), 0)
 
     def test_speakersafetyd_unit_stays_where_its_drop_in_and_preset_expect(self):
-        # speakerguardd's drop-in and omarchy-mac's preset name this unit path.
+        # speakerguardd's drop-in and sigmaos-mac's preset name this unit path.
         recipe = (ROOT / 'pkgbuilds' / 'speakersafetyd' / 'PKGBUILD').read_text()
         self.assertIn('UNITDIR=/usr/lib/systemd/system', recipe)
         guard = (ROOT / 'pkgbuilds' / 'speakerguardd' / 'PKGBUILD').read_text()
@@ -187,7 +187,7 @@ class EdgeMetadataTests(unittest.TestCase):
     def test_every_recipe_is_apple_silicon_only(self):
         for name in NAMES:
             for package in srcinfo(name).values():
-                self.assertEqual(package['groups'], ['omarchy-platform-apple-silicon'])
+                self.assertEqual(package['groups'], ['sigmaos-platform-apple-silicon'])
 
     def test_mesa_follows_llvm_by_soname_and_never_spirv_tools(self):
         # llvmpipe links the system LLVM. mesa-aurora depends on 'libLLVM.so',

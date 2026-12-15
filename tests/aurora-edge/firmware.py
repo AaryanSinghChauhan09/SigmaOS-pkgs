@@ -38,7 +38,7 @@ class FirmwareOrderingTests(unittest.TestCase):
 
     def test_extraction_failure_cannot_skip_non_neo_admission_service(self):
         service = (SCRIPT.parent / "aurora-peripheral-firmware.service").read_text()
-        self.assertIn("After=omarchy-vendorfw-initrd.service", service)
+        self.assertIn("After=sigmaos-vendorfw-initrd.service", service)
         self.assertNotIn("Requires=", service)
         self.assertNotIn("ConditionPathExists=", service)
 
