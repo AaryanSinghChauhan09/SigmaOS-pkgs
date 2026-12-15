@@ -14,13 +14,13 @@ source=(aurora-firmware-order.conf aurora-peripheral-firmware.sh
         aurora-regdom-fallback.service 86-aurora-regdom-fallback.rules)
 sha256sums=('976e0a2f6be5cca72fde400f91ccdd2df63efcf5cf3fd11dbc3da6d47354a0e5'
             'e00eaa7dc582c958bf39e912a131c3366f4146c1913c2eb9b542de5c07761529'
-            '328c689685f21bb760f3bea7984b42060a04f6a386d4a35b8237de95328ccc31'
-            'eae8ea44ed6bec92cc0fa111e872bdb4717d365482337de7b9def8532b10123b'
+            'a56e0e21d4ae70796fe45b59a1cac0981cd74c3382441079f5f8ed7b4670cd98'
+            '444b073f21333a97f67afda7c5f90596056e35b8c06292190b042e8e3a77907e'
             '8ef54ee9d0f438864f2a99bbb8c0cf53aa8b7e0e217bd74b2fd324ff0b882a32'
             '298c2abc4c0e11ab03470209b4ff93c184eed40d3cf9e1913e41ba0ea0179837'
-            '1fd65d9741abf433d768a2a10a9b80e5f691e53540d200343cfb47b9d8e4d474'
+            '227e8337f45ba1d77b3804bb58a4fd062be6acca3fcf0138657b020c0982f9ae'
             'f2bcb10ee622bce438932f7c53443b4f4fb436e6a9b3391bdd285657cd3d5bd5'
-            '5aeb12c046553b53e5edd75a7c94a082e8c4edc4ee1226f5163d5ce9774f4d3c'
+            'cf0fae0d98dc282bcd980ed30e79d8d55444a4dddd0b41d4640e299b3074e779'
             '3b994ae27fd1a14ccd569cfc103b205807fe262fe2487446de02d870455e1ec8')
 package() {
   # These services run on the target system; packaging only installs files.
