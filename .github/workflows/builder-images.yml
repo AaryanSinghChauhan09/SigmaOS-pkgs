@@ -30,10 +30,32 @@ permissions:
   contents: read
 
 jobs:
+  # The image build pacstraps from the channel mirrors. Until the
+  # *.sigmaos.org mirrors are provisioned it cannot run; the gate reports a
+  # skip instead of a failure. Remove it once the mirrors exist.
+  mirrors:
+    name: SigmaOS mirrors reachable
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      reachable: ${{ steps.check.outputs.reachable }}
+    steps:
+      - name: Check the live repositories
+        id: check
+        run: |
+          if curl -fsS --max-time 15 -o /dev/null https://pkgs.sigmaos.org/edge/x86_64/sigmaos.db \
+            && curl -fsS --max-time 15 -o /dev/null https://mirror.sigmaos.org/core/os/x86_64/core.db; then
+            echo "reachable=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "reachable=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::The SigmaOS mirrors are not reachable yet; builder image builds are skipped."
+          fi
+
   # Exercise proposed image changes on native runners with a read-only token.
-  # Publishing is a separate master-only job with its own write permission.
+  # Publishing is a separate main-only job with its own write permission.
   validate:
-    if: github.event_name == 'pull_request'
+    needs: mirrors
+    if: github.event_name == 'pull_request' && needs.mirrors.outputs.reachable == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -59,7 +81,8 @@ jobs:
         run: tests/build-isolation.sh
 
   refresh:
-    if: github.repository == 'AaryanSinghChauhan09/SigmaOS-pkgs' && github.ref == 'refs/heads/main'
+    needs: mirrors
+    if: github.repository == 'AaryanSinghChauhan09/SigmaOS-pkgs' && github.ref == 'refs/heads/main' && needs.mirrors.outputs.reachable == 'true'
     strategy:
       fail-fast: false
       matrix:

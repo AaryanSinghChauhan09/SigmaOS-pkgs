@@ -38,19 +38,19 @@ RUN mkdir -p /etc/pacman.d && \
 
 RUN if [ "${TARGETARCH}" = "amd64" ]; then \
         if [ "${MIRROR}" = "stable" ]; then \
-            printf 'Server = https://stable-mirror.omarchy.org/$repo/os/$arch\n' > /etc/pacman.d/mirrorlist; \
+            printf 'Server = https://stable-mirror.sigmaos.org/$repo/os/$arch\n' > /etc/pacman.d/mirrorlist; \
         elif [ "${MIRROR}" = "rc" ]; then \
-            printf 'Server = https://rc-mirror.omarchy.org/$repo/os/$arch\n' > /etc/pacman.d/mirrorlist; \
+            printf 'Server = https://rc-mirror.sigmaos.org/$repo/os/$arch\n' > /etc/pacman.d/mirrorlist; \
         else \
-            printf 'Server = https://mirror.omarchy.org/$repo/os/$arch\n' > /etc/pacman.d/mirrorlist; \
+            printf 'Server = https://mirror.sigmaos.org/$repo/os/$arch\n' > /etc/pacman.d/mirrorlist; \
         fi; \
     else \
         if [ "${MIRROR}" = "stable" ]; then \
-            printf 'Server = https://arm-stable-mirror.omarchy.org/$arch/$repo\n' > /etc/pacman.d/mirrorlist; \
+            printf 'Server = https://arm-stable-mirror.sigmaos.org/$arch/$repo\n' > /etc/pacman.d/mirrorlist; \
         elif [ "${MIRROR}" = "rc" ]; then \
-            printf 'Server = https://arm-rc-mirror.omarchy.org/$arch/$repo\n' > /etc/pacman.d/mirrorlist; \
+            printf 'Server = https://arm-rc-mirror.sigmaos.org/$arch/$repo\n' > /etc/pacman.d/mirrorlist; \
         else \
-            printf 'Server = https://arm-mirror.omarchy.org/$arch/$repo\n' > /etc/pacman.d/mirrorlist; \
+            printf 'Server = https://arm-mirror.sigmaos.org/$arch/$repo\n' > /etc/pacman.d/mirrorlist; \
         fi; \
     fi
 
