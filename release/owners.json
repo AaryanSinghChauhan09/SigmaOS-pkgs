@@ -337,7 +337,6 @@
  {"dir":"sigmaos-emacs","pkgbase":"sigmaos-emacs","arches":["aarch64","x86_64"],"names":["sigmaos-emacs"],"provides":[],"replaces":[]},
  {"dir":"sigmaos-fish","pkgbase":"sigmaos-fish","arches":["aarch64","x86_64"],"names":["sigmaos-fish"],"provides":[],"replaces":[]},
  {"dir":"sigmaos-hyprland-titlebars","pkgbase":"sigmaos-hyprland-titlebars","arches":["aarch64","x86_64"],"names":["sigmaos-hyprland-titlebars"],"provides":[],"replaces":[]},
- {"dir":"sigmaos-keyring","pkgbase":"sigmaos-keyring","arches":["aarch64","x86_64"],"names":["sigmaos-keyring"],"provides":[],"replaces":[]},
  {"dir":"sigmaos-local-ai","pkgbase":"sigmaos-local-ai","arches":["aarch64","x86_64"],"names":["sigmaos-local-ai"],"provides":[],"replaces":[]},
  {"dir":"sigmaos-mac","pkgbase":"sigmaos-mac","arches":["aarch64"],"names":["sigmaos-mac"],"provides":["sigmaos-platform"],"replaces":[]},
  {"dir":"sigmaos-mac-boot","pkgbase":"sigmaos-mac-boot","arches":["aarch64"],"names":["sigmaos-mac-boot"],"provides":["sigmaos-apple-boot","sigmaos-first-boot"],"replaces":["sigmaos-apple-boot","sigmaos-first-boot"]},
