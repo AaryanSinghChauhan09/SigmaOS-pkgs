@@ -44,3 +44,7 @@ omacom/omarchy.
   another directory's package or replace a name that is not its own, which
   `pacman -Syu` offers to every machine. A maintainer decides; say in the PR
   why it is an intended alternative or a migration.
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-pkgs-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.
