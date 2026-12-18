@@ -1,0 +1,46 @@
+Source: sigmaos-meta
+Section: metapackages
+Priority: optional
+Maintainer: SigmaOS Maintainers <maintainers@sigmaos.org>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Homepage: https://github.com/AaryanSinghChauhan09/SigmaOS
+Rules-Requires-Root: no
+
+Package: sigmaos-archive-keyring
+Architecture: all
+Depends: ${misc:Depends}
+Description: SigmaOS archive signing keyring and deb822 repository configuration
+ Ships the trusted SigmaOS archive GPG keyring under /usr/share/keyrings/
+ for signed-by= APT sources.
+
+Package: sigmaos-base
+Architecture: all
+Depends: ${misc:Depends},
+         apparmor,
+         apt-listchanges,
+         needrestart,
+         pipewire,
+         pipewire-pulse,
+         ufw,
+         unattended-upgrades,
+         wireplumber
+Description: SigmaOS base system metapackage
+ Core security, unattended-upgrade, firewall, and PipeWire audio baseline
+ for SigmaOS Debian-edition installations.
+
+Package: sigmaos-desktop-xfce
+Architecture: all
+Depends: ${misc:Depends},
+         sigmaos-base (= ${source:Version})
+Recommends: blueman,
+            bluez,
+            cups,
+            firefox-esr,
+            network-manager-gnome,
+            orca,
+            system-config-printer,
+            task-xfce-desktop
+Description: SigmaOS XFCE desktop metapackage
+ Complete desktop workstation environment with printing, Bluetooth,
+ accessibility, and network management for SigmaOS.

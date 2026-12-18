@@ -1,0 +1,9 @@
+Origin: SigmaOS
+Label: SigmaOS
+Suite: trixie-sigmaos
+Codename: trixie-sigmaos
+Architectures: amd64 arm64 source
+Components: main
+Description: SigmaOS Debian Trixie overlay package repository
+Tracking: minimal
+SignWith: default
