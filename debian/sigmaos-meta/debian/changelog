@@ -5,6 +5,10 @@ sigmaos-meta (0.1.0-2) UNRELEASED; urgency=medium
     sigmaos-* tool packages (changelog, doctor, welcome,
     live-credentials) plus update hygiene; desktop moves PipeWire and
     the app set to Recommends per plan 2.2.
+  * sigmaos-archive-keyring now ships real payload: vendored
+    sigmaos.gpg public keyring at /usr/share/keyrings/ and a deb822
+    sigmaos.sources entry covering trixie-sigmaos +
+    trixie-sigmaos-security (Signed-By, never apt-key).
 
  -- SigmaOS Maintainers <maintainers@sigmaos.org>  Sun, 20 Dec 2026 00:40:00 +0000
 

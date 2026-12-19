@@ -25,4 +25,25 @@ if command -v dpkg-parsechangelog >/dev/null 2>&1; then
   dpkg-parsechangelog -l "$CHLOG" >/dev/null
 fi
 
+# sigmaos-archive-keyring must actually ship the keyring + sources entry.
+KEYRING_GPG="$ROOT/debian/sigmaos-meta/sigmaos-archive-keyring.gpg"
+KEYRING_INSTALL="$ROOT/debian/sigmaos-meta/debian/sigmaos-archive-keyring.install"
+SOURCES_FILE="$ROOT/debian/sigmaos-meta/sigmaos.sources"
+[[ -s "$KEYRING_GPG" ]] || { echo "missing vendored archive keyring: $KEYRING_GPG" >&2; exit 1; }
+if command -v gpg >/dev/null 2>&1; then
+  gpg --show-keys "$KEYRING_GPG" >/dev/null 2>&1 \
+    || { echo "vendored keyring is not a valid GPG keyring" >&2; exit 1; }
+fi
+[[ -s "$KEYRING_INSTALL" ]] || { echo "missing sigmaos-archive-keyring.install" >&2; exit 1; }
+grep -Fq 'sigmaos-archive-keyring.gpg usr/share/keyrings/' "$KEYRING_INSTALL" \
+  || { echo "keyring install rule missing" >&2; exit 1; }
+grep -Fq 'sigmaos.sources etc/apt/sources.list.d/' "$KEYRING_INSTALL" \
+  || { echo "sources install rule missing" >&2; exit 1; }
+[[ -s "$SOURCES_FILE" ]] || { echo "missing sigmaos.sources" >&2; exit 1; }
+grep -Fq 'Signed-By: /usr/share/keyrings/sigmaos-archive-keyring.gpg' "$SOURCES_FILE" \
+  || { echo "sigmaos.sources missing Signed-By keyring" >&2; exit 1; }
+grep -Fq 'trixie-sigmaos-security' "$SOURCES_FILE" \
+  || { echo "sigmaos.sources missing security suite" >&2; exit 1; }
+! grep -qi 'apt-key' "$SOURCES_FILE" || { echo "sigmaos.sources must not reference apt-key" >&2; exit 1; }
+
 echo "PASS: SigmaOS Debian trixie-sigmaos overlay verified."

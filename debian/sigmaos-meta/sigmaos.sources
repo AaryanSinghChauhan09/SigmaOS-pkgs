@@ -1,0 +1,10 @@
+# SigmaOS Debian Trixie overlay — deb822 sources entry shipped by the
+# sigmaos-archive-keyring package. Suites mirror
+# SigmaOS-pkgs/debian/conf/distributions (trixie-sigmaos +
+# trixie-sigmaos-security); unattended-upgrades whitelists the
+# security suite by Origin=SigmaOS.
+Types: deb
+URIs: https://pkgs.sigmaos.org/debian
+Suites: trixie-sigmaos trixie-sigmaos-security
+Components: main
+Signed-By: /usr/share/keyrings/sigmaos-archive-keyring.gpg

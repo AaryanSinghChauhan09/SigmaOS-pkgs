@@ -1,0 +1,2 @@
+sigmaos-archive-keyring.gpg usr/share/keyrings/
+sigmaos.sources etc/apt/sources.list.d/
