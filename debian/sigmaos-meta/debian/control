@@ -17,30 +17,39 @@ Description: SigmaOS archive signing keyring and deb822 repository configuration
 Package: sigmaos-base
 Architecture: all
 Depends: ${misc:Depends},
-         apparmor,
+         sigmaos-changelog,
+         sigmaos-doctor,
+         sigmaos-welcome,
+         sigmaos-live-credentials,
          apt-listchanges,
          needrestart,
-         pipewire,
-         pipewire-pulse,
-         ufw,
-         unattended-upgrades,
-         wireplumber
+         unattended-upgrades
 Description: SigmaOS base system metapackage
- Core security, unattended-upgrade, firewall, and PipeWire audio baseline
- for SigmaOS Debian-edition installations.
+ SigmaOS base tools plus Debian update hygiene (apt-listchanges,
+ unattended-upgrades, needrestart) for SigmaOS Debian-edition
+ installations. Mirrors SigmaOS-pkgs-deb packages/sigmaos-base.env —
+ keep the two definitions in sync.
 
 Package: sigmaos-desktop-xfce
 Architecture: all
 Depends: ${misc:Depends},
-         sigmaos-base (= ${source:Version})
-Recommends: blueman,
+         sigmaos-base (= ${source:Version}),
+         task-xfce-desktop
+Recommends: at-spi2-core,
+            blueman,
             bluez,
             cups,
             firefox-esr,
-            network-manager-gnome,
+            firmware-linux-nonfree,
+            network-manager,
             orca,
+            pipewire,
+            pipewire-pulse,
+            pavucontrol,
             system-config-printer,
-            task-xfce-desktop
+            vlc,
+            wireplumber
 Description: SigmaOS XFCE desktop metapackage
  Complete desktop workstation environment with printing, Bluetooth,
- accessibility, and network management for SigmaOS.
+ accessibility, PipeWire audio, and network management for SigmaOS.
+ Mirrors SigmaOS-pkgs-deb packages/sigmaos-desktop-xfce.env.

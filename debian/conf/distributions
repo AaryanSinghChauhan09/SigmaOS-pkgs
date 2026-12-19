@@ -7,3 +7,13 @@ Components: main
 Description: SigmaOS Debian Trixie overlay package repository
 Tracking: minimal
 SignWith: default
+
+Origin: SigmaOS
+Label: SigmaOS
+Suite: trixie-sigmaos-security
+Codename: trixie-sigmaos-security
+Architectures: amd64 arm64 source
+Components: main
+Description: SigmaOS Debian Trixie security overlay package repository
+Tracking: minimal
+SignWith: default
