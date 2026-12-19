@@ -158,6 +158,7 @@ jobs:
               ./tests/publish-artifact.sh
               ./tests/promote-channel.sh
               ./tests/mac-package-set.sh
+              ./tests/debian-overlay.sh
               BASELINE_REF=be8ab9bda3e53b163153944395f1912ac6d7f44f ./tests/promotion-regression.sh
               shopt -s nullglob
               for test in pkgbuilds/*/test.sh; do
