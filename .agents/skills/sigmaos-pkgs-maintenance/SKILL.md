@@ -1,6 +1,6 @@
 ---
 name: sigmaos-pkgs-maintenance
-description: Maintain SigmaOS-pkgs (sigmaos): SigmaOS sigmaos-pkgs component
+description: "Maintain SigmaOS-pkgs (sigmaos): SigmaOS sigmaos-pkgs component"
 ---
 
 # SigmaOS-pkgs Maintenance & Parity Skill
