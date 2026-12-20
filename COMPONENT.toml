@@ -4,7 +4,7 @@ kind = "component"
 version = "0.1.0"
 license = "GPL-3.0-or-later"
 id = "sigmaos-pkgs"
-description = "SigmaOS sigmaos-pkgs component"
+description = "Package build recipes (`pkgbuilds/`) and Debian `trixie-sigmaos` `.deb` overlay metadata (`debian/`) for SigmaOS (`GPL-3.0-or-later`)"
 
 [component.metadata]
 category = "sigmaos"
