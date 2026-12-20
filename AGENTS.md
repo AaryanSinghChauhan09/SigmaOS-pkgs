@@ -1,4 +1,4 @@
-# Instructions for agents
+# AGENTS.md — SigmaOS-pkgs
 
 Read README.md first: how a package reaches users, the publish rules and
 the layout. For writing and shell style, follow the `AGENTS.md` of
