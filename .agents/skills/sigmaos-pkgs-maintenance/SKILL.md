@@ -26,7 +26,7 @@ Use this skill whenever modifying `SigmaOS-pkgs` code, tests, manifests, or docu
 ## 2. Current Status
 
 - **Working State:** Implemented & Tested
-- **Maturity:** Unspecified
+- **Maturity:** implemented
 - **Test Evidence:** See STATUS.md for verification evidence
 - **Next Milestone:** See STATUS.md §1 and wiki REMAINING_WORK.md backlog
 - **CI Workflows:** approve-pr.yml, aurora-config.yml, auto-merge-pr.yml, build-pr.yml, builder-images.yml, check-shadowed.yml, package-prs.yml, promote.yml, publish.yml, refresh-pgp-keys.yml, release-rc.yml, sync-rebuilds.yml, sync-upstream.yml, test.yml, unpublish.yml
