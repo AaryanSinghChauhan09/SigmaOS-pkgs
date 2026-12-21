@@ -10,3 +10,6 @@ description = "Package build recipes (`pkgbuilds/`) and Debian `trixie-sigmaos` 
 category = "sigmaos"
 branch = "main"
 docs = "github-wiki"
+
+[maturity]
+status = "implemented"
