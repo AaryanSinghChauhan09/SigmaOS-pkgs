@@ -8,7 +8,7 @@ pkgrel=4
 # this recipe so every kernel lands with modules for it and nobody compiles
 # them through DKMS on a kernel update. Keep this version in step with
 # nvidia-utils, lib32-nvidia-utils and nvidia-open-dkms.
-_nvidiaver=615.78.08
+_nvidiaver=620.85.02
 _nvidia=NVIDIA-kernel-module-source-$_nvidiaver
 pkgdesc='SigmaOS Linux (MuQSS CPU scheduler)'
 url='https://github.com/AaryanSinghChauhan09/SigmaOS-kernel'
@@ -258,6 +258,10 @@ source=(
   8228-xe-shrinker-skip-protected-vm-lru-range.patch{,.sig}
   # NVIDIA's open kernel modules, built against this kernel for $pkgbase-nvidia-open.
   https://download.nvidia.com/XFree86/NVIDIA-kernel-module-source/${_nvidia}.tar.xz
+  nvidia-0011-publish-display-events-without-waiting-for-drm-locks.patch
+  nvidia-0012-fix-dsc-correct-rc-parameter-tables-vesa-dsc-1.1.patch
+  nvidia-0013-fix-dp-add-bigscreen-beyond-vr-headset-war.patch
+  nvidia-0014-fix-rmapi-insert-dma-mapping-before-devmemorytable.patch
 )
 source_x86_64=(config.x86_64)
 validpgpkeys=(
@@ -685,7 +689,12 @@ b2sums=('a1d1a6572667dfd75f7dde083a8d461db98e08bbc67cdd395e2d73a422ee487bd14392c
         'SKIP'
         'ada756a77a0c30766602f976161d2a7fad70a7056b38da9ec36ee65fea143dbb58cd21ea6eb8b137b5c1c995caefb0e09fd172d7e4b9116c7ec5e38597913c50'
         'SKIP'
-        '7a73f396965056bf7ca8506e37cb7719bfcc2a79e8c44a7477a038cf39ca7630c6de96b42d8d56e23640d40b80f6fa8dde20bdb843832913de3d0f93f650ce68')
+        '485afc639ad2ea8d28c31e3aed68377789d312cbc62dd0ded2a10bde92767c34bc9c0cddd129b16f28a2035464290fc20f9b0790e002cb65fe851db95c958a2c',
+        '4726846cc24b3c7ef3b3b3dcc954da57f066eeafcbfabc19cda9bb77c168b2d28367c88a28c3064c76f97c51a4f09ff4434b2e373105ec7c727780255378979d',
+        '6aa5345bc8d0bb95547654f58273c6fee1ae2c2d22c3f0d6ea709807f41590c8212a391f2a5cd22980aa5bdc1d1a2116f7e93d8a2ea253a95ce6cd21a06351ce',
+        '33f1e1315ba8ef7a3354a9f999dc5a87dceaead0c6e0185a7075fde0ba22856ed5583012a6aa7ebd9b3a79687210235adeacbe6e6c7317a5d5b4d0ab21911521',
+        'a4f5321f838f380fb2c53be2c3a0f7f62ae82c21a3657e2c8124f48a31dae3426d5a66cdfc2ed9f71cae232bebb37029aa29b75fe4f34b217ec30cc092706158')
+
 b2sums_x86_64=('809e2965ce6652aaeea96f406ad4cdecf83856eaa0189741697fc08e1c76eef2056e3bf16c64a5d60f25d6e4dc01bac86a6e201a72521cec259939bc94adbfee')
 
 # https://www.kernel.org/pub/linux/kernel/v7.x/sha256sums.asc
@@ -1109,7 +1118,12 @@ sha256sums=('d0f6b1d7324c937ccaeb5c4ca7084bfcf71db2edb3e2d3a31f0ad83a681809ab'
             'SKIP'
             'ff16c571f5bc0c79c9e6b82c55466bd65612318c733802203ada10127331b4ec'
             'SKIP'
-            '17b4f3d195a5ab1fad9aa1f195c9d3a4ad03aceda18bb9fb68a8bd33d7a000f6')
+            '536c6c2d7c85c18b6c763f35a4e8070713b39b45cd5d0c911613b1985f9bd9b8',
+            '4e8847d9bcd93f43ffabbe716e5244985efc22f9d4895785b3595d0007841970',
+            '43bb361b4de4152244eb3dc2124afd1506bf813758aa30344dc77521eaf28cf7',
+            '77f52607407fd9311c6a20b8b619d42d8d127dec28b1c88ed45bddbf210b4503',
+            'a60398bc48da91d43190278abbb73b6b2b49b9e24870790487e1301c6b66989c')
+
 
 export KBUILD_BUILD_HOST=sigmaos
 export KBUILD_BUILD_USER=$pkgbase
@@ -1132,7 +1146,7 @@ prepare() {
     src="${src%%::*}"
     src="${src##*/}"
     src="${src%.zst}"
-    [[ $src = *.patch ]] || continue
+    [[ $src = *.patch && $src != nvidia-* ]] || continue
     echo "Applying patch $src..."
     patch -Np1 --fuzz=0 < "../$src"
   done
@@ -1144,6 +1158,18 @@ prepare() {
 
   make -s kernelrelease > version
   echo "Prepared $pkgbase version $(<version)"
+
+  cd "$srcdir/$_nvidia"
+  # As nvidia-open-dkms does, for reproducible builds.
+  sed -i "s/^  HOSTNAME.*/  HOSTNAME = echo archlinux/" utils.mk
+  sed -i "s/^WHOAMI.*/WHOAMI = echo archlinux-builder/" utils.mk
+  sed -i "s/^DATE.*/DATE = date -r version.mk/" utils.mk
+  for src in "${source[@]}"; do
+    src="${src##*/}"
+    [[ $src = nvidia-*.patch ]] || continue
+    echo "Applying NVIDIA patch $src..."
+    patch --batch --fuzz=0 -p1 < "$srcdir/$src"
+  done
 }
 
 build() {
