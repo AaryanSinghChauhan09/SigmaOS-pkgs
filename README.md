@@ -1,7 +1,5 @@
 # SigmaOS Package Repository
 
-> Forked from [omacom/omarchy-pkgs](https://github.com/omacom/omarchy-pkgs) (MIT). SigmaOS-branded; see `SIGMAOS_FORK.md`.
-
 > **Note:** this repository tracks the upstream `omarchy-pkgs` recipes and tooling. References to `pkgs.omarchy.org`, `omarchy-builder` runners, and `omacom/omarchy-pkgs` workflows below describe **upstream's** publishing pipeline. SigmaOS operates its own package repository — tracked in the main [SigmaOS](https://github.com/AaryanSinghChauhan09/SigmaOS) repo — and its Debian package set lives in [SigmaOS-pkgs-deb](https://github.com/AaryanSinghChauhan09/SigmaOS-pkgs-deb).
 
 Recipes and tooling for the packages Omarchy ships from
