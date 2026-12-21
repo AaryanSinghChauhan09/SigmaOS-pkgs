@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-pkgs
 - **Description:** Package build recipes (`pkgbuilds/`) and Debian `trixie-sigmaos` `.deb` overlay metadata (`debian/`) for SigmaOS (`GPL-3.0-or-later`)
-- **Implementation:** No source files detected (meta/docs only)
+- **Implementation:** 117 shell script(s), ~13137 LOC
 - **Language:** shell · **Maturity:** unknown
 - **Tests:** `tests/` present · **CI workflows:** 15
-- **Last commit:** docs: fix broken relative links in imported and component docs (2026-12-21)
+- **Last commit:** docs(skill): fill maintenance status from STATUS.md + README touch-ups (2026-12-21)
 - **Working tree:** clean
 
 ## Connection status
