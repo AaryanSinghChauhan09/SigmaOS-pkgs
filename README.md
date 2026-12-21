@@ -706,3 +706,9 @@ Repository secrets: `PKGS_BOT_TOKEN`, `BASECAMP_CHATBOT_URL`.
 - [docs/upstream-sources.md](docs/upstream-sources.md): declaring upstream releases
 - [docs/rebuild-triggers.md](docs/rebuild-triggers.md): rebuilding when a dependency moves
 - [docs/releases.md](docs/releases.md): cutting a release, versioning rules
+
+## See Also
+
+- [SigmaOS](https://github.com/AaryanSinghChauhan09/SigmaOS) — fleet connector & registry
+- [SigmaOS-meta](https://github.com/AaryanSinghChauhan09/SigmaOS-meta) — fleet status & agent guide
+- [SigmaOS-ISO](https://github.com/AaryanSinghChauhan09/SigmaOS-ISO) — bootable images + installers
