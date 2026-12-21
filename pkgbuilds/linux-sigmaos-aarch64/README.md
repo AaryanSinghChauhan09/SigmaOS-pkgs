@@ -119,7 +119,7 @@ Patches 1101–1104 are for the ASUS ProArt P14 (H7407BA) keyboard, 0B05:4B42: a
 
 Since `7.2.8-4` this is also the kernel for the Snapdragon X laptops. Their drivers were already on in the config. Four things were missing.
 
-The laptops get no device tree from their firmware, so the build makes the Windows-on-ARM families' trees (`x1*`, `hamoa*`, `glymur*`, `mahua*`, `sc8280xp*`). Since `7.3-47` this package doesn't install them. `linux-omarchy-dtbs` ([its recipe](../linux-omarchy-dtbs)) builds them from the sources the headers ship, below, and installs them under `/boot/dtbs/linux-omarchy/qcom` with the hardware ID files the sections below describe. A new laptop's tree and hardware IDs then ship in that package, without a kernel build. Omarchy's Snapdragon setup lists the trees for the UKI.
+The laptops get no device tree from their firmware, so the build makes the Windows-on-ARM families' trees (`x1*`, `hamoa*`, `glymur*`, `mahua*`, `sc8280xp*`). Since `7.3-47` this package doesn't install them. `linux-omarchy-dtbs` ([its recipe](../linux-sigmaos-dtbs)) builds them from the sources the headers ship, below, and installs them under `/boot/dtbs/linux-omarchy/qcom` with the hardware ID files the sections below describe. A new laptop's tree and hardware IDs then ship in that package, without a kernel build. Omarchy's Snapdragon setup lists the trees for the UKI.
 
 `linux-omarchy-headers` ships the sources of these trees and every file they include, under `arch/arm64/boot/dts/qcom` in its build tree, next to the kernel's own `dtc` and dt-bindings headers. A laptop's tree can then be changed and rebuilt on the laptop, without building the kernel:
 
