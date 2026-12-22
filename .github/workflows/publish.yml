@@ -11,7 +11,7 @@ name: Publish merged packages
 #   GPG_PRIVATE_KEY, GPG_PASSPHRASE   the channel signing key
 #   R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ENDPOINT
 #   MAC_INSTALLER_DISPATCH_TOKEN (optional) fine-grained token for
-#     AaryanSinghChauhan09/SigmaOS-userland-mac-installer only, Contents: read and write; lets
+#     AaryanSinghChauhan09/SigmaOS-mac-installer only, Contents: read and write; lets
 #     an edge aarch64 publish start that repo's Mac image check
 # SIGMAOS_PUBLISH_PREFIX (environment variable, not secret) points a proof
 # run at a scratch prefix inside the live bucket; empty means the real
@@ -547,14 +547,14 @@ jobs:
           path: publish-record.json
           retention-days: 90
 
-      # Tell SigmaOS-userland-mac-installer which aarch64 packages just reached edge;
+      # Tell SigmaOS-mac-installer which aarch64 packages just reached edge;
       # it decides whether its Mac image needs a rebuild. Opt-in: without
       # MAC_INSTALLER_DISPATCH_TOKEN in the publish environment the script
       # prints a notice and sends nothing. Never fails the publish (the packages are
       # already out), and sends nothing for x86_64-only or proof publishes.
       # Runs after a failed publish too: edge/aarch64 goes before rc and
       # stable, and the record shows whether its slot landed.
-      - name: Notify SigmaOS-userland-mac-installer
+      - name: Notify SigmaOS-mac-installer
         if: ${{ !cancelled() && github.ref == 'refs/heads/master' }}
         continue-on-error: true
         env:
