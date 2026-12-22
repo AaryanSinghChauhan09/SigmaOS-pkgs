@@ -11,8 +11,8 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Implementation:** 117 shell script(s), ~13138 LOC
 - **Language:** shell · **Maturity:** implemented
 - **Tests:** `tests/` present · **CI workflows:** 15
-- **Last commit:** fix: define root before repo_of so check resolves deps under set -u (2026-12-22)
-- **Working tree:** 2 uncommitted change(s)
+- **Last commit:** docs: sync component contract and agent status (2026-12-22)
+- **Working tree:** clean
 
 ## Connection status
 
