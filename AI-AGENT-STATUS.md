@@ -11,7 +11,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Implementation:** 117 shell script(s), ~13137 LOC
 - **Language:** shell · **Maturity:** implemented
 - **Tests:** `tests/` present · **CI workflows:** 15
-- **Last commit:** docs(readme): add See Also fleet links (2026-12-21)
+- **Last commit:** fix: dispatch edge notifications to SigmaOS-mac-installer (2026-12-22)
 - **Working tree:** clean
 
 ## Connection status
