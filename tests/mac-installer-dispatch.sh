@@ -1,6 +1,6 @@
 #!/bin/bash
 # Self-test for bin/mac-installer-dispatch: what it sends to
-# sigmaos-mac-installer after a publish, and when it sends nothing. curl is a
+# SigmaOS-userland-mac-installer after a publish, and when it sends nothing. curl is a
 # stub on PATH, so nothing leaves the machine.
 set -euo pipefail
 ROOT=$(realpath "${BASH_SOURCE[0]%/*}/..")
@@ -66,9 +66,9 @@ out=$(STUB_DB=fail run --dry-run)
 
 # --- sending ----------------------------------------------------------------
 out=$(MAC_INSTALLER_DISPATCH_TOKEN=secret-token run)
-[[ $out == *"Notified AaryanSinghChauhan09/sigmaos-mac-installer"* ]] && pass "a 204 is reported as sent" || fail "send: $out"
-grep -qx 'https://api.github.com/repos/AaryanSinghChauhan09/sigmaos-mac-installer/dispatches' "$T/post-args" \
-  && pass "it posts to sigmaos-mac-installer's dispatches endpoint" || fail "url: $(cat "$T/post-args")"
+[[ $out == *"Notified AaryanSinghChauhan09/SigmaOS-userland-mac-installer"* ]] && pass "a 204 is reported as sent" || fail "send: $out"
+grep -qx 'https://api.github.com/repos/AaryanSinghChauhan09/SigmaOS-userland-mac-installer/dispatches' "$T/post-args" \
+  && pass "it posts to SigmaOS-userland-mac-installer's dispatches endpoint" || fail "url: $(cat "$T/post-args")"
 [[ $(jq -r .event_type "$T/post-body") == edge-mac-changed && $(jq -r '.client_payload.packages | length' "$T/post-body") == 3 ]] \
   && [[ $(jq -r '.client_payload.database_sha256' "$T/post-body") == "$DB_SHA" ]] \
   && [[ $(jq -r '[.client_payload.packages[].name] | join(" ")' "$T/post-body") == "asdcontrol linux-aurora sigmaos-settings-dev" ]] \
