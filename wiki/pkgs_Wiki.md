@@ -8,7 +8,7 @@ SigmaOS-pkgs is a SigmaOS component. **Kind:** component · **Category:** sigmao
 
 **Provides:** (none declared)
 
-**Depends on:** (none)
+**Depends on:** `SigmaOS-userland`
 
 **License:** GPL-3.0-or-later · **Maturity:** Implemented
 
