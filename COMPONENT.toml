@@ -2,6 +2,7 @@
 name = "SigmaOS-pkgs"
 kind = "component"
 version = "0.1.0"
+language = "python"
 license = "GPL-3.0-or-later"
 id = "sigmaos-pkgs"
 description = "Package build recipes (`pkgbuilds/`) and Debian `trixie-sigmaos` `.deb` overlay metadata (`debian/`) for SigmaOS (`GPL-3.0-or-later`)"
@@ -17,3 +18,4 @@ depends_on = ["SigmaOS-userland"]
 
 [maturity]
 status = "Implemented"
+test_evidence = "GitHub Actions CI workflow present"
