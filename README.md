@@ -707,6 +707,11 @@ Repository secrets: `PKGS_BOT_TOKEN`, `BASECAMP_CHATBOT_URL`.
 - [docs/rebuild-triggers.md](docs/rebuild-triggers.md): rebuilding when a dependency moves
 - [docs/releases.md](docs/releases.md): cutting a release, versioning rules
 
+## What's next
+
+- Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
+
 ## See Also
 
 - [SigmaOS](https://github.com/AaryanSinghChauhan09/SigmaOS) — fleet connector & registry
