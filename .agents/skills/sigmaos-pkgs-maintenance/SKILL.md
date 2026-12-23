@@ -21,7 +21,7 @@ Use this skill whenever modifying `SigmaOS-pkgs` code, tests, manifests, or docu
 | **License** | GPL-3.0-or-later |
 | **Tier** | Not declared in COMPONENT.toml |
 | **Provides** | None declared |
-| **Depends on** | None declared |
+| **Depends on** | "SigmaOS-userland" |
 
 ## 2. Current Status
 
