@@ -720,4 +720,4 @@ Repository secrets: `PKGS_BOT_TOKEN`, `BASECAMP_CHATBOT_URL`.
 
 ## Depends on
 
-- [SigmaOS-userland](https://github.com/AaryanSinghChauhan09/SigmaOS-userland) — SigmaOS userland — the user-space layer of the sovereign, auditable Arch-based distribution
+- [SigmaOS-userland](https://github.com/AaryanSinghChauhan09/SigmaOS-userland) — Userland — the user-space layer of the sovereign, auditable Arch-based distribution
