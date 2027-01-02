@@ -72,9 +72,10 @@ Architecture: all
 Maintainer: SigmaOS Contributors <sigmaos@users.noreply.github.com>
 Section: utils
 Priority: optional
-Description: vmstat-compatible system activity reporter
- sigmaos-pkgs reports process, memory, paging, block I/O,
- trap, and CPU activity, compatible with vmstat(1).
+Description: Package build recipes (pkgbuilds/) and Debian trixie-sigmaos .deb
+ SigmaOS component providing sigmaos-pkgs. Package build recipes
+ (pkgbuilds/) and Debian trixie-sigmaos .deb overlay metadata (debian/) for
+ SigmaOS (GPL-3.0-or-later)
 EOF
 
 
