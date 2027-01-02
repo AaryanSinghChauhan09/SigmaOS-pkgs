@@ -15,6 +15,7 @@ Apply this skill before finalizing any code, config, or script change in `SigmaO
 ## 2. Test Design Standards (AAA + FIRST)
 
 - Structure every test with explicit **Arrange / Act / Assert** phases and keep tests Fast, Isolated, Repeatable, Self-validating, and Timely (offline, no network).
+- **Temp-fixture isolation:** tests run in parallel threads sharing one process — every filesystem fixture must get a unique path per test (test-name arg, atomic counter, or timestamp), never a shared `temp_dir()/name-{pid}` path; shared pid-only dirs race and flake only on faster CI runners.
 - Test both happy paths and negative/failure paths: malformed inputs, invalid CLI flags, missing files, permission errors, and boundary values.
 - Never add `todo!()`, `unimplemented!()`, or placeholder assertions; every check must execute real implementation code.
 
@@ -31,6 +32,8 @@ Apply this skill before finalizing any code, config, or script change in `SigmaO
 - **`piuparts` upgrade-path coverage:** when a package format exists, test upgrade over a previous version (conffile prompts, maintainer-script transitions), not just fresh installs.
 - **`sbuild` arch/repro matrix mindset:** record which architectures/feature-flags the verification covers; flag untested combinations honestly in `STATUS.md` rather than implying full coverage.
 - **`debci`-style regression gating:** a change that breaks a previously-green check must fail loudly in CI with the failing command and fixture named — no silent skips.
+- **GNU coreutils differential & signal checks:** test `SIGPIPE`/`EPIPE` clean exits, `--` end-of-options, binary/non-UTF-8 paths, and `LC_ALL=C` vs `UTF-8` locale behavior.
+- **Linux namespace & sandbox isolation:** verify tools degrade gracefully without root, respect `XDG_*` / `NO_COLOR` / `TMPDIR`, and leave no stray temp files.
 
 ## 4. Programming Principles → Testable Checks
 
